@@ -1,0 +1,4361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MEGAMP — Warranty Operations | Battery Warranty Claims Dashboard</title>
+    <style>
+        :root {
+            --color-navy: #142137;
+            --color-navy-hover: #1d2f4d;
+            --color-orange: #F28C28;
+            --color-orange-dark: #D97719;
+            --color-bg: #F5F7FA;
+            --color-surface: #FFFFFF;
+            --color-surface-subtle: #F8FAFC;
+            --color-text-primary: #172033;
+            --color-text-secondary: #64748B;
+            --color-border: #E2E8F0;
+            --color-border-strong: #CBD5E1;
+
+            --status-new-text: #1D4ED8;
+            --status-new-bg: #EFF6FF;
+            --status-new-border: #BFDBFE;
+            --status-new-accent: #2563EB;
+
+            --status-inspection-text: #B45309;
+            --status-inspection-bg: #FFFBEB;
+            --status-inspection-border: #FDE68A;
+            --status-inspection-accent: #D97706;
+
+            --status-approved-text: #15803D;
+            --status-approved-bg: #F0FDF4;
+            --status-approved-border: #BBF7D0;
+            --status-approved-accent: #16A34A;
+
+            --status-rejected-text: #B91C1C;
+            --status-rejected-bg: #FEF2F2;
+            --status-rejected-border: #FECACA;
+            --status-rejected-accent: #DC2626;
+
+            --radius-sm: 4px;
+            --radius-md: 6px;
+            --radius-lg: 8px;
+            --shadow-sm: 0 1px 2px rgba(20, 33, 55, 0.05);
+            --shadow-md: 0 4px 12px rgba(20, 33, 55, 0.08);
+            --shadow-lg: 0 16px 36px rgba(20, 33, 55, 0.18);
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        html {
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            margin: 0;
+            font-family: var(--font-sans);
+            font-size: 14px;
+            line-height: 1.5;
+            color: var(--color-text-primary);
+            background-color: var(--color-bg);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--color-orange);
+            outline-offset: 2px;
+        }
+
+        /* Header */
+        .app-header {
+            background-color: var(--color-navy);
+            color: #FFFFFF;
+            border-bottom: 3px solid var(--color-orange);
+        }
+
+        .header-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .brand-lockup {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            border-radius: var(--radius-md);
+            background-color: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            flex-shrink: 0;
+        }
+
+        .brand-text {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .brand-name {
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            color: #FFFFFF;
+        }
+
+        .brand-divider {
+            color: rgba(255, 255, 255, 0.35);
+            font-weight: 400;
+        }
+
+        .brand-module {
+            font-size: 14px;
+            font-weight: 500;
+            color: #CBD5E1;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .auth-status-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 4px 10px;
+            border-radius: var(--radius-sm);
+            background-color: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #E2E8F0;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .auth-status-chip--signed-in {
+            background-color: rgba(242, 140, 40, 0.16);
+            border-color: rgba(242, 140, 40, 0.5);
+            color: #FFFFFF;
+        }
+
+        .btn-header {
+            height: 28px;
+            padding: 0 11px;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: var(--radius-sm);
+            background-color: var(--color-orange);
+            color: #142137;
+            border: 1px solid var(--color-orange);
+        }
+
+        .btn-header:hover:not(:disabled) {
+            background-color: var(--color-orange-dark);
+            border-color: var(--color-orange-dark);
+            color: #FFFFFF;
+        }
+
+        .btn-header--ghost {
+            background-color: transparent;
+            color: #E2E8F0;
+            border-color: rgba(255, 255, 255, 0.28);
+        }
+
+        .btn-header--ghost:hover:not(:disabled) {
+            background-color: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.45);
+            color: #FFFFFF;
+        }
+
+        .workspace-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 4px 10px;
+            border-radius: var(--radius-sm);
+            background-color: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #E2E8F0;
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.01em;
+        }
+
+        .workspace-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: var(--color-orange);
+            flex-shrink: 0;
+        }
+
+        /* Main container */
+        .main-container {
+            width: 100%;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 24px 24px 36px;
+            flex: 1;
+        }
+
+        .page-intro {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .page-title {
+            margin: 0 0 4px;
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--color-text-primary);
+            letter-spacing: -0.01em;
+            line-height: 1.25;
+        }
+
+        .page-description {
+            margin: 0;
+            font-size: 14px;
+            color: var(--color-text-secondary);
+        }
+
+        .demo-data-note {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            color: var(--color-text-secondary);
+            font-size: 12px;
+        }
+
+        .page-intro-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .role-permission-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            margin-bottom: 16px;
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-left: 3px solid var(--color-navy);
+            border-radius: var(--radius-md);
+            font-size: 12.5px;
+            color: var(--color-text-secondary);
+        }
+
+        .role-permission-badge {
+            font-weight: 700;
+            color: var(--color-navy);
+        }
+
+        .persistence-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: #16A34A;
+            flex-shrink: 0;
+        }
+
+        .demo-data-note--session .persistence-dot {
+            background-color: var(--status-inspection-accent);
+        }
+
+        /* Analytics strip */
+        .analytics-panel {
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            padding: 14px 18px;
+            margin-bottom: 20px;
+            display: grid;
+            grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+            align-items: center;
+            gap: 18px 24px;
+        }
+
+        .analytics-metric {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            padding-right: 20px;
+            border-right: 1px solid var(--color-border);
+        }
+
+        .analytics-kicker {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--color-text-secondary);
+        }
+
+        .analytics-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--color-navy);
+            line-height: 1.2;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .analytics-subtext {
+            font-size: 12.5px;
+            color: var(--color-text-secondary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .distribution-block {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            min-width: 0;
+        }
+
+        .distribution-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .distribution-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--color-text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .distribution-track {
+            display: flex;
+            width: 100%;
+            height: 10px;
+            border-radius: 999px;
+            overflow: hidden;
+            background-color: #EEF2F7;
+        }
+
+        .distribution-segment {
+            height: 100%;
+            min-width: 0;
+            transition: width 150ms ease;
+        }
+
+        .distribution-segment + .distribution-segment {
+            box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.7);
+        }
+
+        .distribution-segment--new {
+            background-color: var(--status-new-accent);
+        }
+
+        .distribution-segment--inspection {
+            background-color: var(--status-inspection-accent);
+        }
+
+        .distribution-segment--approved {
+            background-color: var(--status-approved-accent);
+        }
+
+        .distribution-segment--rejected {
+            background-color: var(--status-rejected-accent);
+        }
+
+        .distribution-legend {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .legend-chip {
+            appearance: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 9px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--color-border);
+            background-color: var(--color-surface-subtle);
+            color: var(--color-text-primary);
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 140ms ease, border-color 140ms ease;
+        }
+
+        .legend-chip:hover {
+            background-color: #EEF2F7;
+            border-color: var(--color-border-strong);
+        }
+
+        .legend-chip.is-selected {
+            border-color: var(--color-navy);
+            background-color: #EEF2F7;
+            font-weight: 600;
+        }
+
+        .legend-swatch {
+            width: 8px;
+            height: 8px;
+            border-radius: 2px;
+            flex-shrink: 0;
+        }
+
+        .legend-swatch--new { background-color: var(--status-new-accent); }
+        .legend-swatch--inspection { background-color: var(--status-inspection-accent); }
+        .legend-swatch--approved { background-color: var(--status-approved-accent); }
+        .legend-swatch--rejected { background-color: var(--status-rejected-accent); }
+
+        .legend-count {
+            color: var(--color-text-secondary);
+            font-variant-numeric: tabular-nums;
+            font-weight: 600;
+        }
+
+        /* Summary cards */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .summary-card {
+            appearance: none;
+            width: 100%;
+            text-align: left;
+            font-family: inherit;
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-top: 3px solid transparent;
+            border-radius: var(--radius-lg);
+            padding: 14px 16px;
+            cursor: pointer;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+        }
+
+        .summary-card:hover {
+            border-color: var(--color-border-strong);
+            box-shadow: var(--shadow-md);
+        }
+
+        .summary-card[data-status-filter="All"] {
+            border-top-color: var(--color-navy);
+        }
+
+        .summary-card[data-status-filter="New"] {
+            border-top-color: var(--status-new-accent);
+        }
+
+        .summary-card[data-status-filter="Inspection"] {
+            border-top-color: var(--status-inspection-accent);
+        }
+
+        .summary-card[data-status-filter="Approved"] {
+            border-top-color: var(--status-approved-accent);
+        }
+
+        .summary-card[data-status-filter="Rejected"] {
+            border-top-color: var(--status-rejected-accent);
+        }
+
+        .summary-card.is-selected {
+            background-color: #FFFFFF;
+            box-shadow: 0 0 0 1px var(--color-navy), var(--shadow-md);
+            border-color: var(--color-navy);
+        }
+
+        .summary-card.is-selected[data-status-filter="New"] {
+            border-color: var(--status-new-accent);
+            box-shadow: 0 0 0 1px var(--status-new-accent), var(--shadow-md);
+            background-color: #FAFCFF;
+        }
+
+        .summary-card.is-selected[data-status-filter="Inspection"] {
+            border-color: var(--status-inspection-accent);
+            box-shadow: 0 0 0 1px var(--status-inspection-accent), var(--shadow-md);
+            background-color: #FFFDFA;
+        }
+
+        .summary-card.is-selected[data-status-filter="Approved"] {
+            border-color: var(--status-approved-accent);
+            box-shadow: 0 0 0 1px var(--status-approved-accent), var(--shadow-md);
+            background-color: #FAFFFB;
+        }
+
+        .summary-card.is-selected[data-status-filter="Rejected"] {
+            border-color: var(--status-rejected-accent);
+            box-shadow: 0 0 0 1px var(--status-rejected-accent), var(--shadow-md);
+            background-color: #FFFAFA;
+        }
+
+        .summary-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .summary-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--color-text-secondary);
+        }
+
+        .summary-card.is-selected .summary-label {
+            color: var(--color-text-primary);
+        }
+
+        .summary-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: var(--radius-md);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .summary-icon--all {
+            background-color: #EEF2F7;
+            color: var(--color-navy);
+        }
+
+        .summary-icon--new {
+            background-color: var(--status-new-bg);
+            color: var(--status-new-text);
+        }
+
+        .summary-icon--inspection {
+            background-color: var(--status-inspection-bg);
+            color: var(--status-inspection-text);
+        }
+
+        .summary-icon--approved {
+            background-color: var(--status-approved-bg);
+            color: var(--status-approved-text);
+        }
+
+        .summary-icon--rejected {
+            background-color: var(--status-rejected-bg);
+            color: var(--status-rejected-text);
+        }
+
+        .summary-bottom {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .summary-count {
+            font-size: 26px;
+            font-weight: 700;
+            line-height: 1.1;
+            color: var(--color-text-primary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .summary-filter-hint {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--color-text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .summary-card.is-selected .summary-filter-hint {
+            color: var(--color-navy);
+        }
+
+        /* Claims register card */
+        .register-panel {
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+
+        .register-toolbar {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--color-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .register-heading-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .register-title {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--color-text-primary);
+        }
+
+        .result-count {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 9px;
+            border-radius: var(--radius-sm);
+            background-color: var(--color-surface-subtle);
+            border: 1px solid var(--color-border);
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--color-text-secondary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .filter-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .search-field {
+            position: relative;
+            min-width: 250px;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--color-text-secondary);
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-control,
+        .select-control {
+            height: 36px;
+            font-family: inherit;
+            font-size: 13px;
+            color: var(--color-text-primary);
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border-strong);
+            border-radius: var(--radius-md);
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .input-control {
+            width: 100%;
+            padding: 0 12px 0 34px;
+        }
+
+        .select-control {
+            padding: 0 32px 0 12px;
+            cursor: pointer;
+        }
+
+        .input-control:hover,
+        .select-control:hover {
+            border-color: #94A3B8;
+        }
+
+        .input-control::placeholder {
+            color: #94A3B8;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 36px;
+            padding: 0 14px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1;
+            border-radius: var(--radius-md);
+            border: 1px solid transparent;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+
+        .btn:disabled {
+            opacity: 0.48;
+            cursor: not-allowed;
+        }
+
+        .btn-sm {
+            height: 30px;
+            padding: 0 11px;
+            font-size: 12px;
+        }
+
+        .btn-primary {
+            background-color: var(--color-navy);
+            color: #FFFFFF;
+            border-color: var(--color-navy);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background-color: var(--color-navy-hover);
+            border-color: var(--color-navy-hover);
+        }
+
+        .btn-accent {
+            background-color: var(--color-orange);
+            color: #142137;
+            border-color: var(--color-orange);
+        }
+
+        .btn-accent:hover:not(:disabled) {
+            background-color: var(--color-orange-dark);
+            border-color: var(--color-orange-dark);
+            color: #FFFFFF;
+        }
+
+        .btn-secondary {
+            background-color: var(--color-surface);
+            color: var(--color-text-primary);
+            border-color: var(--color-border-strong);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background-color: var(--color-surface-subtle);
+            border-color: #94A3B8;
+        }
+
+        .btn-approve {
+            background-color: #15803D;
+            color: #FFFFFF;
+            border-color: #15803D;
+        }
+
+        .btn-approve:hover:not(:disabled) {
+            background-color: #166534;
+            border-color: #166534;
+        }
+
+        .btn-reject {
+            background-color: #FFFFFF;
+            color: var(--status-rejected-text);
+            border-color: #FCA5A5;
+        }
+
+        .btn-reject:hover:not(:disabled) {
+            background-color: var(--status-rejected-bg);
+            border-color: var(--status-rejected-accent);
+        }
+
+        .btn-reject-solid {
+            background-color: #B91C1C;
+            color: #FFFFFF;
+            border-color: #B91C1C;
+        }
+
+        .btn-reject-solid:hover:not(:disabled) {
+            background-color: #991B1B;
+            border-color: #991B1B;
+        }
+
+        /* Table */
+        .table-scroll {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .claims-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .claims-table thead th {
+            padding: 11px 16px;
+            background-color: var(--color-surface-subtle);
+            border-bottom: 1px solid var(--color-border);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--color-text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            white-space: nowrap;
+        }
+
+        .claims-table tbody tr {
+            border-bottom: 1px solid var(--color-border);
+            transition: background-color 0.12s ease;
+        }
+
+        .claims-table tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        .claims-table tbody tr:hover {
+            background-color: #F8FAFC;
+        }
+
+        .claims-table tbody td {
+            padding: 12px 16px;
+            vertical-align: middle;
+            white-space: nowrap;
+            color: var(--color-text-primary);
+        }
+
+        .claims-table th.col-action,
+        .claims-table td.col-action {
+            text-align: right;
+        }
+
+        .cell-claim-no {
+            font-family: var(--font-mono);
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--color-navy);
+        }
+
+        .claim-no-btn {
+            appearance: none;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: var(--radius-sm);
+            padding: 2px 5px;
+            margin: -2px -5px;
+            font-family: var(--font-mono);
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--color-navy);
+            cursor: pointer;
+            text-decoration: underline;
+            text-decoration-color: rgba(20, 33, 55, 0.3);
+            text-underline-offset: 3px;
+            transition: color 140ms ease, background-color 140ms ease, text-decoration-color 140ms ease;
+        }
+
+        .claim-no-btn:hover {
+            color: var(--color-orange-dark);
+            background-color: #F1F5F9;
+            text-decoration-color: var(--color-orange-dark);
+        }
+
+        .cell-serial {
+            font-family: var(--font-mono);
+            font-size: 12.5px;
+            color: var(--color-text-primary);
+        }
+
+        .cell-date {
+            font-variant-numeric: tabular-nums;
+            color: var(--color-text-secondary);
+        }
+
+        /* Status pills */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 9px;
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            font-weight: 600;
+            line-height: 1.3;
+            border: 1px solid transparent;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .status-badge--new {
+            color: var(--status-new-text);
+            background-color: var(--status-new-bg);
+            border-color: var(--status-new-border);
+        }
+
+        .status-badge--new .status-dot {
+            background-color: var(--status-new-accent);
+        }
+
+        .status-badge--inspection {
+            color: var(--status-inspection-text);
+            background-color: var(--status-inspection-bg);
+            border-color: var(--status-inspection-border);
+        }
+
+        .status-badge--inspection .status-dot {
+            background-color: var(--status-inspection-accent);
+        }
+
+        .status-badge--approved {
+            color: var(--status-approved-text);
+            background-color: var(--status-approved-bg);
+            border-color: var(--status-approved-border);
+        }
+
+        .status-badge--approved .status-dot {
+            background-color: var(--status-approved-accent);
+        }
+
+        .status-badge--rejected {
+            color: var(--status-rejected-text);
+            background-color: var(--status-rejected-bg);
+            border-color: var(--status-rejected-border);
+        }
+
+        .status-badge--rejected .status-dot {
+            background-color: var(--status-rejected-accent);
+        }
+
+        /* Empty state */
+        .empty-state {
+            padding: 48px 24px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .empty-state[hidden] {
+            display: none;
+        }
+
+        .empty-state-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md);
+            background-color: var(--color-surface-subtle);
+            border: 1px solid var(--color-border);
+            color: var(--color-text-secondary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 4px;
+        }
+
+        .empty-state-title {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--color-text-primary);
+        }
+
+        .empty-state-message {
+            margin: 0 0 6px;
+            max-width: 420px;
+            font-size: 13px;
+            color: var(--color-text-secondary);
+        }
+
+        /* Footer */
+        .app-footer {
+            max-width: 1280px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 0 24px 24px;
+            font-size: 12px;
+            color: var(--color-text-secondary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        /* Native Dialogs */
+        dialog.claim-dialog {
+            padding: 0;
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            background-color: var(--color-surface);
+            color: var(--color-text-primary);
+            box-shadow: var(--shadow-lg);
+            width: min(520px, calc(100vw - 32px));
+            max-height: calc(100vh - 32px);
+            overflow: hidden;
+        }
+
+        dialog.claim-dialog--wide {
+            width: min(600px, calc(100vw - 32px));
+        }
+
+        dialog.claim-dialog::backdrop {
+            background-color: rgba(20, 33, 55, 0.55);
+        }
+
+        .dialog-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--color-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background-color: var(--color-surface-subtle);
+        }
+
+        .dialog-title {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--color-navy);
+        }
+
+        .dialog-close-btn {
+            width: 30px;
+            height: 30px;
+            padding: 0;
+            border: 1px solid transparent;
+            border-radius: var(--radius-sm);
+            background: transparent;
+            color: var(--color-text-secondary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .dialog-close-btn:hover {
+            background-color: #E2E8F0;
+            color: var(--color-text-primary);
+        }
+
+        .dialog-body {
+            padding: 20px;
+            overflow-y: auto;
+            max-height: calc(100vh - 180px);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .dialog-lead {
+            margin: 0;
+            font-size: 13.5px;
+            color: var(--color-text-secondary);
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px 16px;
+            padding: 14px 16px;
+            background-color: var(--color-surface-subtle);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            margin: 0;
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            min-width: 0;
+        }
+
+        .detail-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--color-text-secondary);
+            margin: 0;
+        }
+
+        .detail-value {
+            margin: 0;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--color-text-primary);
+            word-break: break-word;
+        }
+
+        .detail-value--mono {
+            font-family: var(--font-mono);
+            font-size: 13px;
+        }
+
+        .transition-preview {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: var(--radius-md);
+            background-color: #EFF6FF;
+            border: 1px solid #BFDBFE;
+        }
+
+        .transition-label {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--color-text-primary);
+        }
+
+        .transition-flow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .notice-box {
+            padding: 12px 14px;
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            line-height: 1.45;
+            border: 1px solid var(--color-border);
+            background-color: var(--color-surface-subtle);
+            color: var(--color-text-primary);
+        }
+
+        .notice-box--warning {
+            background-color: #FFFBEB;
+            border-color: #FDE68A;
+            color: #92400E;
+        }
+
+        .notice-box--danger {
+            background-color: #FEF2F2;
+            border-color: #FECACA;
+            color: #991B1B;
+        }
+
+        .notice-box--success {
+            background-color: #F0FDF4;
+            border-color: #BBF7D0;
+            color: #166534;
+        }
+
+        .confirm-panel {
+            padding: 14px 16px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--color-border-strong);
+            background-color: var(--color-surface);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .confirm-panel[hidden] {
+            display: none;
+        }
+
+        .confirm-panel-title {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--color-text-primary);
+        }
+
+        .confirm-panel-text {
+            margin: 0;
+            font-size: 13px;
+            color: var(--color-text-secondary);
+        }
+
+        .confirm-remarks-preview {
+            margin: 0;
+            padding: 8px 10px;
+            border-radius: var(--radius-sm);
+            background-color: var(--color-surface-subtle);
+            border: 1px solid var(--color-border);
+            font-size: 12.5px;
+            color: var(--color-text-primary);
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        /* Review remarks field */
+        .remarks-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .remarks-label-row {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .remarks-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--color-text-primary);
+        }
+
+        .remarks-counter {
+            font-size: 11.5px;
+            color: var(--color-text-secondary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .remarks-textarea {
+            width: 100%;
+            min-height: 78px;
+            padding: 9px 11px;
+            font-family: inherit;
+            font-size: 13px;
+            line-height: 1.45;
+            color: var(--color-text-primary);
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border-strong);
+            border-radius: var(--radius-md);
+            resize: vertical;
+            transition: border-color 140ms ease, box-shadow 140ms ease;
+        }
+
+        .remarks-textarea:hover {
+            border-color: #94A3B8;
+        }
+
+        .remarks-textarea[aria-invalid="true"] {
+            border-color: var(--status-rejected-accent);
+            background-color: #FFFDFD;
+        }
+
+        .remarks-helper {
+            margin: 0;
+            font-size: 12px;
+            color: var(--color-text-secondary);
+        }
+
+        .field-error {
+            margin: 0;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--status-rejected-text);
+        }
+
+        .field-error[hidden] {
+            display: none;
+        }
+
+        /* Claim lifecycle stepper & history inside details dialog */
+        .details-section {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .details-section-title {
+            margin: 0;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--color-text-secondary);
+        }
+
+        .lifecycle-list {
+            list-style: none;
+            margin: 0;
+            padding: 12px 14px;
+            background-color: var(--color-surface-subtle);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .lifecycle-step {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 8px 10px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--color-border);
+            background-color: var(--color-surface);
+        }
+
+        .lifecycle-step--done {
+            border-color: var(--status-approved-border);
+            background-color: var(--status-approved-bg);
+        }
+
+        .lifecycle-step--current {
+            border-color: var(--status-new-border);
+            background-color: var(--status-new-bg);
+        }
+
+        .lifecycle-step--current-inspection {
+            border-color: var(--status-inspection-border);
+            background-color: var(--status-inspection-bg);
+        }
+
+        .lifecycle-step--rejected {
+            border-color: var(--status-rejected-border);
+            background-color: var(--status-rejected-bg);
+        }
+
+        .lifecycle-step-stage {
+            font-size: 10.5px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--color-text-secondary);
+        }
+
+        .lifecycle-step-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--color-text-primary);
+        }
+
+        .lifecycle-step-state {
+            font-size: 11.5px;
+            color: var(--color-text-secondary);
+        }
+
+        .history-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .history-item {
+            padding: 10px 12px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--color-border);
+            background-color: var(--color-surface-subtle);
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .history-item-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .history-transition {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--color-text-primary);
+        }
+
+        .history-time {
+            font-size: 11.5px;
+            color: var(--color-text-secondary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .history-remarks {
+            margin: 0;
+            font-size: 12.5px;
+            color: var(--color-text-primary);
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .history-baseline {
+            margin: 0;
+            font-size: 12.5px;
+            color: var(--color-text-secondary);
+        }
+
+        /* Staff Sign-In Dialog */
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .form-field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-label {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--color-text-primary);
+        }
+
+        .form-input {
+            height: 36px;
+            width: 100%;
+            padding: 0 11px;
+            font-family: inherit;
+            font-size: 13px;
+            color: var(--color-text-primary);
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border-strong);
+            border-radius: var(--radius-md);
+        }
+
+        .password-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .password-row .form-input {
+            flex: 1;
+        }
+
+        .demo-creds-box {
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            background-color: var(--color-surface-subtle);
+            padding: 9px 12px;
+            font-size: 12px;
+            color: var(--color-text-secondary);
+            overflow-x: auto;
+        }
+
+        .demo-creds-summary {
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--color-navy);
+        }
+
+        .demo-creds-note {
+            margin: 6px 0 0;
+            font-size: 12px;
+            color: var(--color-text-secondary);
+        }
+
+        .demo-creds-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+            font-size: 11.5px;
+        }
+
+        .demo-creds-table th,
+        .demo-creds-table td {
+            text-align: left;
+            padding: 5px 6px;
+            border-top: 1px solid var(--color-border);
+            color: var(--color-text-primary);
+        }
+
+        .demo-creds-table th {
+            color: var(--color-text-secondary);
+            font-weight: 600;
+            border-top: none;
+        }
+
+        .demo-creds-mono {
+            font-family: var(--font-mono);
+            font-size: 11px;
+        }
+
+        .btn-xs {
+            height: 24px;
+            padding: 0 8px;
+            font-size: 11px;
+        }
+
+        .dialog-footer {
+            padding: 14px 20px;
+            border-top: 1px solid var(--color-border);
+            background-color: var(--color-surface-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .dialog-footer[hidden] {
+            display: none;
+        }
+
+        /* Toast feedback */
+        .toast-region {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            z-index: 1000;
+            max-width: min(400px, calc(100vw - 32px));
+        }
+
+        .toast {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px 14px;
+            border-radius: var(--radius-md);
+            background-color: var(--color-navy);
+            color: #FFFFFF;
+            border-left: 4px solid var(--color-orange);
+            box-shadow: var(--shadow-lg);
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        .toast[hidden] {
+            display: none;
+        }
+
+        .toast--success {
+            border-left-color: #22C55E;
+        }
+
+        .toast--error {
+            border-left-color: #EF4444;
+        }
+
+        .toast-icon {
+            flex-shrink: 0;
+            margin-top: 1px;
+            color: #4ADE80;
+        }
+
+        .toast--error .toast-icon {
+            color: #F87171;
+        }
+
+        .toast-message {
+            flex: 1;
+        }
+
+        .toast-dismiss {
+            background: transparent;
+            border: none;
+            color: #CBD5E1;
+            cursor: pointer;
+            padding: 2px;
+            border-radius: var(--radius-sm);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .toast-dismiss:hover {
+            color: #FFFFFF;
+            background-color: rgba(255, 255, 255, 0.12);
+        }
+
+        /* Responsive breakpoints */
+        @media (max-width: 1024px) {
+            .summary-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 820px) {
+            .analytics-panel {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+
+            .analytics-metric {
+                padding-right: 0;
+                padding-bottom: 12px;
+                border-right: none;
+                border-bottom: 1px solid var(--color-border);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-inner {
+                padding: 12px 16px;
+            }
+
+            .main-container {
+                padding: 18px 16px 28px;
+            }
+
+            .app-footer {
+                padding: 0 16px 20px;
+            }
+
+            .summary-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+
+            .register-toolbar {
+                padding: 14px 16px;
+            }
+
+            .filter-controls {
+                width: 100%;
+            }
+
+            .search-field {
+                flex: 1 1 200px;
+                min-width: 0;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-field,
+            .select-control,
+            #clear-filters-btn,
+            #export-csv-btn {
+                width: 100%;
+                flex: 0 0 auto;
+            }
+
+            .detail-grid,
+            .lifecycle-list {
+                grid-template-columns: 1fr;
+            }
+
+            .dialog-footer {
+                flex-direction: column-reverse;
+                align-items: stretch;
+            }
+
+            .dialog-footer .btn {
+                width: 100%;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                transition-duration: 0.01ms !important;
+                animation-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="brand-lockup">
+                <span class="brand-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                        <rect x="3" y="6" width="16" height="12" rx="2" stroke="#FFFFFF" stroke-width="1.8" />
+                        <path d="M19 10H21V14H19" stroke="#F28C28" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M11.5 9L9.5 12H12.5L10.5 15" stroke="#F28C28" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </span>
+                <div class="brand-text">
+                    <span class="brand-name">MEGAMP</span>
+                    <span class="brand-divider" aria-hidden="true">|</span>
+                    <span class="brand-module">Warranty Operations</span>
+                </div>
+            </div>
+            <div class="header-controls">
+                <div id="auth-status-chip" class="auth-status-chip">
+                    <span id="auth-status-text">Viewer (Read-Only)</span>
+                </div>
+                <button id="auth-action-btn" type="button" class="btn btn-header">
+                    Staff Sign In
+                </button>
+                <div class="workspace-badge" title="Local demonstration environment using fictional sample records">
+                    <span class="workspace-dot" aria-hidden="true"></span>
+                    <span>Demo Workspace</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <section class="page-intro" aria-labelledby="dashboard-title">
+            <div>
+                <h1 id="dashboard-title" class="page-title">Battery Warranty Claims</h1>
+                <p class="page-description">Manage warranty intake, initiate technical inspections, and record final claim dispositions.</p>
+            </div>
+            <div class="page-intro-actions">
+                <div id="persistence-badge" class="demo-data-note">
+                    <span class="persistence-dot" aria-hidden="true"></span>
+                    <span id="persistence-text">Fictional demo data &middot; Changes saved locally</span>
+                </div>
+                <button id="reset-demo-btn" type="button" class="btn btn-secondary btn-sm">
+                    Reset Demo Data
+                </button>
+            </div>
+        </section>
+
+        <div id="role-permission-bar" class="role-permission-bar" aria-live="polite">
+            <span id="role-permission-badge" class="role-permission-badge">Access: Viewer (Read-Only)</span>
+            <span id="role-permission-text">Viewing and searching claims. Sign in via Staff Sign In (or click an action button) to update claim statuses.</span>
+        </div>
+
+        <section aria-label="Claim summary filters">
+            <div id="summary-grid" class="summary-grid"></div>
+        </section>
+
+        <section id="analytics-panel" class="analytics-panel" aria-label="Operational analytics">
+            <div class="analytics-metric">
+                <span class="analytics-kicker">Resolution Rate</span>
+                <span id="resolution-rate-value" class="analytics-value">40% resolved</span>
+                <span id="resolution-rate-detail" class="analytics-subtext">40% resolved &mdash; 6 of 15 claims</span>
+            </div>
+            <div class="distribution-block">
+                <div class="distribution-header">
+                    <span class="distribution-title">Status Distribution</span>
+                </div>
+                <div id="distribution-track" class="distribution-track" role="img" aria-label="Status distribution across 15 claims"></div>
+                <div id="distribution-legend" class="distribution-legend" aria-label="Filter claims by distribution status"></div>
+            </div>
+        </section>
+
+        <section id="claims-register" class="register-panel" aria-labelledby="register-heading" tabindex="-1">
+            <div class="register-toolbar">
+                <div class="register-heading-group">
+                    <h2 id="register-heading" class="register-title">Claims Register</h2>
+                    <span id="result-count" class="result-count" aria-live="polite">Showing 15 of 15 claims</span>
+                </div>
+
+                <div class="filter-controls">
+                    <div class="search-field">
+                        <label for="search-input" class="sr-only">Search by claim number or battery serial number</label>
+                        <span class="search-icon" aria-hidden="true">
+                            <svg width="15" height="15" viewBox="0 0 20 20" fill="none">
+                                <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.7" />
+                                <path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                            </svg>
+                        </span>
+                        <input
+                            id="search-input"
+                            class="input-control"
+                            type="search"
+                            placeholder="Search claim no. or serial..."
+                            autocomplete="off"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="status-filter" class="sr-only">Filter by claim status</label>
+                        <select id="status-filter" class="select-control">
+                            <option value="All">All Statuses</option>
+                            <option value="New">New</option>
+                            <option value="Inspection">Inspection</option>
+                            <option value="Approved">Approved</option>
+                            <option value="Rejected">Rejected</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="sort-order" class="sr-only">Sort claims</label>
+                        <select id="sort-order" class="select-control">
+                            <option value="newest">Newest first</option>
+                            <option value="oldest">Oldest first</option>
+                            <option value="claimAsc">Claim number ascending</option>
+                            <option value="claimDesc">Claim number descending</option>
+                        </select>
+                    </div>
+
+                    <button id="clear-filters-btn" type="button" class="btn btn-secondary" disabled>
+                        Clear Filters
+                    </button>
+
+                    <button id="export-csv-btn" type="button" class="btn btn-secondary">
+                        <svg width="14" height="14" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                            <path d="M10 3.5V12.5M10 12.5L6.5 9M10 12.5L13.5 9M4 15.5H16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                        <span>Export CSV</span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="table-scroll" class="table-scroll">
+                <table class="claims-table" aria-describedby="register-heading">
+                    <thead>
+                        <tr>
+                            <th scope="col">Claim Number</th>
+                            <th scope="col">Battery Serial Number</th>
+                            <th scope="col">Battery Model</th>
+                            <th scope="col">City</th>
+                            <th scope="col">Claim Date</th>
+                            <th scope="col">Status</th>
+                            <th scope="col" class="col-action">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="claims-tbody"></tbody>
+                </table>
+            </div>
+
+            <div id="empty-state" class="empty-state" hidden>
+                <div class="empty-state-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                        <circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.6" />
+                        <path d="M13.2 13.2L16.5 16.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                    </svg>
+                </div>
+                <h3 class="empty-state-title">No matching warranty claims</h3>
+                <p id="empty-state-message" class="empty-state-message">No claims match the active search or status filters.</p>
+                <button id="empty-clear-filters-btn" type="button" class="btn btn-secondary">Clear Filters</button>
+            </div>
+        </section>
+    </main>
+
+    <footer class="app-footer">
+        <span>MEGAMP — Warranty Operations Console</span>
+        <span>All records shown are fictional demonstration data for evaluation purposes.</span>
+    </footer>
+
+    <!-- Start Inspection Confirmation Dialog -->
+    <dialog id="start-inspection-dialog" class="claim-dialog" aria-labelledby="start-inspection-title">
+        <div class="dialog-header">
+            <h2 id="start-inspection-title" class="dialog-title">Start Claim Inspection</h2>
+            <button type="button" class="dialog-close-btn" data-dialog-close aria-label="Close dialog">
+                <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M5 5L15 15M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+            </button>
+        </div>
+        <div class="dialog-body">
+            <p class="dialog-lead">Confirm moving this warranty claim into active technical inspection.</p>
+            <dl id="start-inspection-details" class="detail-grid"></dl>
+            <div class="transition-preview">
+                <span class="transition-label">Proposed Status Change</span>
+                <span class="transition-flow">
+                    <span class="status-badge status-badge--new"><span class="status-dot"></span>New</span>
+                    <span aria-hidden="true">&rarr;</span>
+                    <span class="status-badge status-badge--inspection"><span class="status-dot"></span>Inspection</span>
+                </span>
+            </div>
+        </div>
+        <div class="dialog-footer">
+            <button type="button" id="cancel-inspection-btn" class="btn btn-secondary" data-dialog-close>Cancel</button>
+            <button type="button" id="confirm-inspection-btn" class="btn btn-primary">Confirm Inspection</button>
+        </div>
+    </dialog>
+
+    <!-- Review Inspection Claim Dialog -->
+    <dialog id="review-claim-dialog" class="claim-dialog" aria-labelledby="review-claim-title">
+        <div class="dialog-header">
+            <h2 id="review-claim-title" class="dialog-title">Review Warranty Claim</h2>
+            <button type="button" class="dialog-close-btn" data-dialog-close aria-label="Close dialog">
+                <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M5 5L15 15M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+            </button>
+        </div>
+        <div class="dialog-body">
+            <p class="dialog-lead">Review battery claim information and record a final warranty disposition.</p>
+            <dl id="review-claim-details" class="detail-grid"></dl>
+            <div class="remarks-field">
+                <div class="remarks-label-row">
+                    <label for="review-remarks-input" class="remarks-label">Decision Remarks</label>
+                    <span id="review-remarks-counter" class="remarks-counter">0 / 240</span>
+                </div>
+                <textarea
+                    id="review-remarks-input"
+                    class="remarks-textarea"
+                    maxlength="240"
+                    placeholder="Enter inspection findings or warranty decision rationale..."
+                    aria-describedby="review-remarks-helper review-remarks-error"
+                    aria-invalid="false"
+                ></textarea>
+                <p id="review-remarks-helper" class="remarks-helper">Optional for approval. Required for rejection (up to 240 characters).</p>
+                <p id="review-remarks-error" class="field-error" role="alert" hidden></p>
+            </div>
+            <div class="notice-box notice-box--warning">
+                <strong>Final decision notice:</strong> Approving or rejecting a claim is permanent. Terminal claims cannot be reversed or edited afterwards.
+            </div>
+            <div id="review-confirm-panel" class="confirm-panel" hidden>
+                <h3 id="review-confirm-title" class="confirm-panel-title"></h3>
+                <p id="review-confirm-text" class="confirm-panel-text"></p>
+                <p id="review-confirm-remarks" class="confirm-remarks-preview" hidden></p>
+            </div>
+        </div>
+        <div id="review-actions-footer" class="dialog-footer">
+            <button type="button" id="review-cancel-btn" class="btn btn-secondary" data-dialog-close>Cancel</button>
+            <button type="button" id="review-reject-btn" class="btn btn-reject">Reject Claim</button>
+            <button type="button" id="review-approve-btn" class="btn btn-approve">Approve Claim</button>
+        </div>
+        <div id="review-confirm-footer" class="dialog-footer" hidden>
+            <button type="button" id="review-back-btn" class="btn btn-secondary">Back</button>
+            <button type="button" id="review-confirm-decision-btn" class="btn btn-primary">Confirm Decision</button>
+        </div>
+    </dialog>
+
+    <!-- Read-Only Claim Details Dialog -->
+    <dialog id="claim-details-dialog" class="claim-dialog claim-dialog--wide" aria-labelledby="claim-details-title">
+        <div class="dialog-header">
+            <h2 id="claim-details-title" class="dialog-title">Warranty Claim Details</h2>
+            <button type="button" class="dialog-close-btn" data-dialog-close aria-label="Close dialog">
+                <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M5 5L15 15M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+            </button>
+        </div>
+        <div class="dialog-body">
+            <p class="dialog-lead">Claim specifications, lifecycle progress, and recorded status history.</p>
+            <dl id="claim-details-grid" class="detail-grid"></dl>
+            <div class="details-section">
+                <h3 class="details-section-title">Warranty Lifecycle</h3>
+                <ol id="claim-lifecycle-list" class="lifecycle-list"></ol>
+            </div>
+            <div class="details-section">
+                <h3 class="details-section-title">Recorded Activity History</h3>
+                <ul id="claim-history-list" class="history-list"></ul>
+            </div>
+            <div id="claim-details-notice" class="notice-box"></div>
+        </div>
+        <div class="dialog-footer">
+            <button type="button" id="details-close-btn" class="btn btn-primary" data-dialog-close>Close</button>
+        </div>
+    </dialog>
+
+    <!-- Reset Demonstration Data Confirmation Dialog -->
+    <dialog id="reset-demo-dialog" class="claim-dialog" aria-labelledby="reset-demo-title">
+        <div class="dialog-header">
+            <h2 id="reset-demo-title" class="dialog-title">Reset Demonstration Data</h2>
+            <button type="button" class="dialog-close-btn" data-dialog-close aria-label="Close dialog">
+                <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M5 5L15 15M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+            </button>
+        </div>
+        <div class="dialog-body">
+            <p class="dialog-lead">Restore the demonstration dataset back to its original state.</p>
+            <div class="notice-box notice-box--warning">
+                <strong>Confirmation required:</strong> All locally recorded claim status changes and activity history will be permanently removed, active filters and sort order will reset, and the original 15 demonstration claims will be restored.
+            </div>
+        </div>
+        <div class="dialog-footer">
+            <button type="button" id="reset-cancel-btn" class="btn btn-secondary" data-dialog-close>Cancel</button>
+            <button type="button" id="reset-confirm-btn" class="btn btn-reject-solid">Reset Demo Data</button>
+        </div>
+    </dialog>
+
+    <!-- Staff Sign-In Dialog -->
+    <dialog id="sign-in-dialog" class="claim-dialog" aria-labelledby="sign-in-title">
+        <div class="dialog-header">
+            <h2 id="sign-in-title" class="dialog-title">Staff Sign In</h2>
+            <button type="button" class="dialog-close-btn" data-dialog-close aria-label="Close dialog">
+                <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M5 5L15 15M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+            </button>
+        </div>
+        <form id="sign-in-form" novalidate>
+            <div class="dialog-body">
+                <p id="login-context-banner" class="notice-box notice-box--warning" hidden></p>
+                <p class="dialog-lead">Sign in with an authorized Megamp staff account to unlock role-permitted warranty actions.</p>
+                <div class="auth-form">
+                    <div class="form-field">
+                        <label for="login-email" class="form-label">Work Email</label>
+                        <input
+                            id="login-email"
+                            class="form-input"
+                            type="email"
+                            placeholder="name@megamp.in"
+                            autocomplete="username"
+                            required
+                        >
+                    </div>
+                    <div class="form-field">
+                        <label for="login-password" class="form-label">Password</label>
+                        <div class="password-row">
+                            <input
+                                id="login-password"
+                                class="form-input"
+                                type="password"
+                                placeholder="Minimum 8 characters"
+                                autocomplete="current-password"
+                                required
+                            >
+                            <button type="button" id="toggle-password-btn" class="btn btn-secondary" aria-pressed="false">
+                                Show
+                            </button>
+                        </div>
+                    </div>
+                    <p id="login-error" class="field-error" role="alert" hidden></p>
+                </div>
+                <div class="demo-creds-box">
+                    <p class="demo-creds-note" style="margin-top:0">
+                        Evaluator note: Demo account credentials are listed in <code>notes.txt</code> (Section 2) or can be expanded below.
+                    </p>
+                    <details id="demo-credentials-details" style="margin-top:6px">
+                        <summary class="demo-creds-summary">Show Demo Credentials</summary>
+                        <table class="demo-creds-table">
+                            <thead>
+                                <tr>
+                                    <th>Role</th>
+                                    <th>Email</th>
+                                    <th>Password</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="demo-creds-tbody"></tbody>
+                        </table>
+                    </details>
+                </div>
+            </div>
+            <div class="dialog-footer">
+                <button type="button" id="login-cancel-btn" class="btn btn-secondary" data-dialog-close>Cancel</button>
+                <button type="submit" id="login-submit-btn" class="btn btn-primary">Sign In</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- Accessible Toast Notification Region -->
+    <div class="toast-region" role="status" aria-live="polite" aria-atomic="true">
+        <div id="toast-banner" class="toast" hidden>
+            <span class="toast-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
+                    <circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.8" />
+                    <path d="M6.8 10.2L9 12.4L13.4 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            </span>
+            <span id="toast-message" class="toast-message"></span>
+            <button type="button" id="toast-dismiss-btn" class="toast-dismiss" aria-label="Dismiss notification">
+                <svg width="14" height="14" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M5 5L15 15M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        "use strict";
+
+        // =====================================================================
+        // 1. Constants and sample data
+        // =====================================================================
+
+        const STORAGE_KEY = "megamp_warranty_state_v1";
+        const SESSION_STORAGE_KEY = "megamp_warranty_session_v1";
+        const STORAGE_SCHEMA_VERSION = 1;
+        const MAX_REMARKS_LENGTH = 240;
+        const MIN_PASSWORD_LENGTH = 8;
+        const MAX_AUTH_ATTEMPTS = 3;
+        const LOCKOUT_DURATION_MS = 30000;
+        const SESSION_DURATION_MS = 30 * 60 * 1000;
+
+        const ALLOWED_TRANSITIONS = Object.freeze({
+            New: Object.freeze(["Inspection"]),
+            Inspection: Object.freeze(["Approved", "Rejected"]),
+            Approved: Object.freeze([]),
+            Rejected: Object.freeze([])
+        });
+
+        const VALID_STATUSES = Object.freeze(["New", "Inspection", "Approved", "Rejected"]);
+        const VALID_SORT_ORDERS = Object.freeze(["newest", "oldest", "claimAsc", "claimDesc"]);
+
+        const ROLE_PERMISSIONS = Object.freeze({
+            "Viewer": Object.freeze({
+                label: "Viewer (Read-Only)",
+                summary: "Viewing and searching claims. Sign in via Staff Sign In (or click an action button) to update claim statuses.",
+                allowedTargets: Object.freeze([])
+            }),
+            "Inspection Staff": Object.freeze({
+                label: "Inspection Staff",
+                summary: "Can move New claims to Inspection; cannot approve or reject.",
+                allowedTargets: Object.freeze(["Inspection"])
+            }),
+            "Warranty Manager": Object.freeze({
+                label: "Warranty Manager",
+                summary: "Can approve or reject Inspection claims; cannot initiate inspection.",
+                allowedTargets: Object.freeze(["Approved", "Rejected"])
+            }),
+            "Administrator": Object.freeze({
+                label: "Administrator",
+                summary: "Audit and role-management view; cannot bypass or execute claim transitions.",
+                allowedTargets: Object.freeze([])
+            })
+        });
+
+        // Pre-hashed demo accounts (salted SHA-256 digests; no plaintext passwords stored in AUTH_USERS)
+        const AUTH_USERS = Object.freeze([
+            Object.freeze({
+                email: "viewer@megamp.in",
+                role: "Viewer",
+                salt: "mg-v1-vw",
+                passwordHash: "e00208130e063c0bb088ca08be8c270208854d4ef855a2e7c8ed751453a27ebc"
+            }),
+            Object.freeze({
+                email: "inspector@megamp.in",
+                role: "Inspection Staff",
+                salt: "mg-v1-in",
+                passwordHash: "a49959706111c5ef2e464e14836053b82a98a48c5f3e10f1c7aa09bf45b77531"
+            }),
+            Object.freeze({
+                email: "manager@megamp.in",
+                role: "Warranty Manager",
+                salt: "mg-v1-wm",
+                passwordHash: "303ae4d0fae14cc6cfe1661da5a5d6ef6bbfa485e0e14b3204c77c3417cc4df3"
+            }),
+            Object.freeze({
+                email: "admin@megamp.in",
+                role: "Administrator",
+                salt: "mg-v1-ad",
+                passwordHash: "96ae49c319e238e629f01e1ab804d49808c9bc19adb97cae77e1f742cbb69e83"
+            })
+        ]);
+
+        // Evaluator quick-fill reference matching notes.txt Section 2
+        const EVALUATOR_DEMO_ACCOUNTS = Object.freeze([
+            Object.freeze({ role: "Inspection Staff", email: "inspector@megamp.in", pass: "Inspect@2026" }),
+            Object.freeze({ role: "Warranty Manager", email: "manager@megamp.in", pass: "Manage@2026" }),
+            Object.freeze({ role: "Viewer", email: "viewer@megamp.in", pass: "View@2026" }),
+            Object.freeze({ role: "Administrator", email: "admin@megamp.in", pass: "Admin@2026" })
+        ]);
+
+        const DETAILS_NOTICE_BY_STATUS = Object.freeze({
+            Approved: {
+                className: "notice-box notice-box--success",
+                text: "This claim has reached a final status (Approved) and is locked against further status changes."
+            },
+            Rejected: {
+                className: "notice-box notice-box--danger",
+                text: "This claim has reached a final status (Rejected) and is locked against further status changes."
+            },
+            Inspection: {
+                className: "notice-box notice-box--warning",
+                text: "This claim is currently under technical inspection. Use Review Claim in the register to record a final decision."
+            },
+            New: {
+                className: "notice-box",
+                text: "This claim is awaiting technical inspection. Use Start Inspection in the register to advance its workflow."
+            }
+        });
+
+        const SUMMARY_CARD_DEFINITIONS = Object.freeze([
+            {
+                key: "All",
+                label: "Total Claims",
+                hint: "All records",
+                iconClass: "summary-icon--all",
+                iconPath: "M4 5.5H16M4 10H16M4 14.5H16"
+            },
+            {
+                key: "New",
+                label: "New",
+                hint: "Intake queue",
+                iconClass: "summary-icon--new",
+                iconPath: "M10 4.5V15.5M4.5 10H15.5"
+            },
+            {
+                key: "Inspection",
+                label: "Inspection",
+                hint: "In review",
+                iconClass: "summary-icon--inspection",
+                iconPath: "M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12ZM13.5 13.5L17 17"
+            },
+            {
+                key: "Approved",
+                label: "Approved",
+                hint: "Honoured",
+                iconClass: "summary-icon--approved",
+                iconPath: "M5 10.5L8.5 14L15.5 6.5"
+            },
+            {
+                key: "Rejected",
+                label: "Rejected",
+                hint: "Declined",
+                iconClass: "summary-icon--rejected",
+                iconPath: "M6 6L14 14M14 6L6 14"
+            }
+        ]);
+
+        const DISTRIBUTION_SEGMENTS = Object.freeze([
+            { status: "New", segmentClass: "distribution-segment--new", swatchClass: "legend-swatch--new" },
+            { status: "Inspection", segmentClass: "distribution-segment--inspection", swatchClass: "legend-swatch--inspection" },
+            { status: "Approved", segmentClass: "distribution-segment--approved", swatchClass: "legend-swatch--approved" },
+            { status: "Rejected", segmentClass: "distribution-segment--rejected", swatchClass: "legend-swatch--rejected" }
+        ]);
+
+        // Fictional demonstration dataset: 5 New, 4 Inspection, 4 Approved, 2 Rejected (Total = 15)
+        const INITIAL_CLAIMS = Object.freeze([
+            Object.freeze({
+                claimNo: "WC-1001",
+                serial: "MB12-240518-0042",
+                model: "MB-12V-100Ah",
+                city: "Mysuru",
+                date: "2026-11-28",
+                status: "Inspection"
+            }),
+            Object.freeze({
+                claimNo: "WC-1002",
+                serial: "MB12-250114-0109",
+                model: "MB-12V-150Ah",
+                city: "Bengaluru",
+                date: "2026-12-08",
+                status: "New"
+            }),
+            Object.freeze({
+                claimNo: "WC-1003",
+                serial: "MB24-241103-0214",
+                model: "MB-24V-200Ah",
+                city: "Pune",
+                date: "2026-12-07",
+                status: "New"
+            }),
+            Object.freeze({
+                claimNo: "WC-1004",
+                serial: "MB48-250322-0087",
+                model: "MB-48V-100Ah-LFP",
+                city: "Chennai",
+                date: "2026-11-19",
+                status: "Approved"
+            }),
+            Object.freeze({
+                claimNo: "WC-1005",
+                serial: "MB12-240829-0163",
+                model: "MB-12V-100Ah",
+                city: "Hyderabad",
+                date: "2026-12-05",
+                status: "New"
+            }),
+            Object.freeze({
+                claimNo: "WC-1006",
+                serial: "MB24-250211-0341",
+                model: "MB-24V-120Ah-LFP",
+                city: "Ahmedabad",
+                date: "2026-11-24",
+                status: "Inspection"
+            }),
+            Object.freeze({
+                claimNo: "WC-1007",
+                serial: "MB12-231205-0498",
+                model: "MB-12V-75Ah-AGM",
+                city: "Kochi",
+                date: "2026-10-30",
+                status: "Rejected"
+            }),
+            Object.freeze({
+                claimNo: "WC-1008",
+                serial: "MB48-250417-0126",
+                model: "MB-48V-100Ah-LFP",
+                city: "Jaipur",
+                date: "2026-12-03",
+                status: "New"
+            }),
+            Object.freeze({
+                claimNo: "WC-1009",
+                serial: "MB12-240915-0275",
+                model: "MB-12V-150Ah",
+                city: "Coimbatore",
+                date: "2026-11-15",
+                status: "Approved"
+            }),
+            Object.freeze({
+                claimNo: "WC-1010",
+                serial: "MB24-240620-0192",
+                model: "MB-24V-200Ah",
+                city: "Nagpur",
+                date: "2026-11-26",
+                status: "Inspection"
+            }),
+            Object.freeze({
+                claimNo: "WC-1011",
+                serial: "MB12-250502-0054",
+                model: "MB-12V-100Ah",
+                city: "Surat",
+                date: "2026-12-09",
+                status: "New"
+            }),
+            Object.freeze({
+                claimNo: "WC-1012",
+                serial: "MB48-241011-0412",
+                model: "MB-48V-150Ah-LFP",
+                city: "Chandigarh",
+                date: "2026-11-12",
+                status: "Approved"
+            }),
+            Object.freeze({
+                claimNo: "WC-1013",
+                serial: "MB12-240308-0389",
+                model: "MB-12V-75Ah-AGM",
+                city: "Indore",
+                date: "2026-11-06",
+                status: "Rejected"
+            }),
+            Object.freeze({
+                claimNo: "WC-1014",
+                serial: "MB24-250127-0230",
+                model: "MB-24V-120Ah-LFP",
+                city: "Lucknow",
+                date: "2026-11-30",
+                status: "Inspection"
+            }),
+            Object.freeze({
+                claimNo: "WC-1015",
+                serial: "MB12-240719-0147",
+                model: "MB-12V-150Ah",
+                city: "Visakhapatnam",
+                date: "2026-11-09",
+                status: "Approved"
+            })
+        ]);
+
+        // =====================================================================
+        // 2. Application state
+        // =====================================================================
+
+        const state = {
+            claims: [],
+            activityHistory: [],
+            currentUser: null,
+            authFailedAttempts: 0,
+            authLockoutUntil: 0,
+            lockoutTimerId: null,
+            pendingAuthAction: null,
+            searchQuery: "",
+            statusFilter: "All",
+            sortOrder: "newest",
+            persistenceMode: "saved",
+            activeDialog: null,
+            activeClaimNo: null,
+            pendingDecision: null,
+            lastTriggerType: null,
+            lastTriggerClaimNo: null,
+            lastTriggerElement: null,
+            toastTimerId: null
+        };
+
+        // Cached DOM element references initialized on startup
+        const dom = {};
+
+        // =====================================================================
+        // 3. Business logic & persistence
+        // =====================================================================
+
+        function cloneClaims(sourceClaims) {
+            return sourceClaims.map(function (claim) {
+                return {
+                    claimNo: claim.claimNo,
+                    serial: claim.serial,
+                    model: claim.model,
+                    city: claim.city,
+                    date: claim.date,
+                    status: claim.status
+                };
+            });
+        }
+
+        function findInitialClaimByNo(claimNo) {
+            return INITIAL_CLAIMS.find(function (claim) {
+                return claim.claimNo === claimNo;
+            }) || null;
+        }
+
+        function findClaimByNo(claimNo) {
+            return state.claims.find(function (claim) {
+                return claim.claimNo === claimNo;
+            }) || null;
+        }
+
+        function canTransition(fromStatus, toStatus) {
+            if (!Object.prototype.hasOwnProperty.call(ALLOWED_TRANSITIONS, fromStatus)) {
+                return false;
+            }
+            if (!VALID_STATUSES.includes(toStatus) || fromStatus === toStatus) {
+                return false;
+            }
+            return ALLOWED_TRANSITIONS[fromStatus].includes(toStatus);
+        }
+
+        function getActiveRole() {
+            return state.currentUser ? state.currentUser.role : "Viewer";
+        }
+
+        function canRolePerformTransition(role, toStatus) {
+            const roleConfig = ROLE_PERMISSIONS[role];
+            if (!roleConfig) {
+                return false;
+            }
+            return roleConfig.allowedTargets.includes(toStatus);
+        }
+
+        function sha256Hex(message) {
+            const utf8Bytes = new TextEncoder().encode(String(message));
+            const K = [
+                0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+                0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+                0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+                0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+                0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+                0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+                0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+                0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+            ];
+            const H = [
+                0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+                0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19
+            ];
+            const bitLen = utf8Bytes.length * 8;
+            const paddedLen = Math.ceil((utf8Bytes.length + 9) / 64) * 64;
+            const padded = new Uint8Array(paddedLen);
+            padded.set(utf8Bytes);
+            padded[utf8Bytes.length] = 0x80;
+
+            const view = new DataView(padded.buffer);
+            view.setUint32(paddedLen - 8, Math.floor(bitLen / 0x100000000), false);
+            view.setUint32(paddedLen - 4, bitLen >>> 0, false);
+
+            const rotr = function (n, x) {
+                return (x >>> n) | (x << (32 - n));
+            };
+            const w = new Uint32Array(64);
+
+            for (let offset = 0; offset < paddedLen; offset += 64) {
+                for (let i = 0; i < 16; i += 1) {
+                    w[i] = view.getUint32(offset + i * 4, false);
+                }
+                for (let i = 16; i < 64; i += 1) {
+                    const s0 = rotr(7, w[i - 15]) ^ rotr(18, w[i - 15]) ^ (w[i - 15] >>> 3);
+                    const s1 = rotr(17, w[i - 2]) ^ rotr(19, w[i - 2]) ^ (w[i - 2] >>> 10);
+                    w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+                }
+                let a = H[0], b = H[1], c = H[2], d = H[3];
+                let e = H[4], f = H[5], g = H[6], h = H[7];
+                for (let i = 0; i < 64; i += 1) {
+                    const S1 = rotr(6, e) ^ rotr(11, e) ^ rotr(25, e);
+                    const ch = (e & f) ^ (~e & g);
+                    const temp1 = (h + S1 + ch + K[i] + w[i]) >>> 0;
+                    const S0 = rotr(2, a) ^ rotr(13, a) ^ rotr(22, a);
+                    const maj = (a & b) ^ (a & c) ^ (b & c);
+                    const temp2 = (S0 + maj) >>> 0;
+                    h = g; g = f; f = e; e = (d + temp1) >>> 0;
+                    d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+                }
+                H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0;
+                H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+                H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0;
+                H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+            }
+
+            return H.map(function (val) {
+                return val.toString(16).padStart(8, "0");
+            }).join("");
+        }
+
+        function getSessionStorageHandle() {
+            try {
+                const storage = window.sessionStorage;
+                const probeKey = SESSION_STORAGE_KEY + "__probe";
+                storage.setItem(probeKey, "1");
+                storage.removeItem(probeKey);
+                return storage;
+            } catch (_err) {
+                return null;
+            }
+        }
+
+        function saveSession() {
+            const storage = getSessionStorageHandle();
+            if (!storage) {
+                return;
+            }
+            try {
+                if (!state.currentUser) {
+                    storage.removeItem(SESSION_STORAGE_KEY);
+                } else {
+                    storage.setItem(SESSION_STORAGE_KEY, JSON.stringify(state.currentUser));
+                }
+            } catch (_err) {
+                // Continue with in-memory session if sessionStorage write fails
+            }
+        }
+
+        function loadSession() {
+            state.currentUser = null;
+            const storage = getSessionStorageHandle();
+            if (!storage) {
+                return;
+            }
+            try {
+                const raw = storage.getItem(SESSION_STORAGE_KEY);
+                if (!raw) {
+                    return;
+                }
+                const parsed = JSON.parse(raw);
+                if (!parsed || typeof parsed !== "object") {
+                    return;
+                }
+                const matchedUser = AUTH_USERS.find(function (u) {
+                    return u.email === parsed.email && u.role === parsed.role;
+                });
+                if (!matchedUser || typeof parsed.expiresAt !== "number" || Date.now() >= parsed.expiresAt) {
+                    storage.removeItem(SESSION_STORAGE_KEY);
+                    return;
+                }
+                state.currentUser = {
+                    email: matchedUser.email,
+                    role: matchedUser.role,
+                    expiresAt: parsed.expiresAt
+                };
+            } catch (_err) {
+                state.currentUser = null;
+            }
+        }
+
+        function touchSession() {
+            if (!state.currentUser) {
+                return;
+            }
+            state.currentUser.expiresAt = Date.now() + SESSION_DURATION_MS;
+            saveSession();
+        }
+
+        function isSessionExpired() {
+            if (!state.currentUser) {
+                return false;
+            }
+            if (Date.now() >= state.currentUser.expiresAt) {
+                state.currentUser = null;
+                saveSession();
+                return true;
+            }
+            return false;
+        }
+
+        function authenticateCredentials(rawEmail, rawPassword) {
+            if (Date.now() < state.authLockoutUntil) {
+                const remainingSec = Math.ceil((state.authLockoutUntil - Date.now()) / 1000);
+                return {
+                    ok: false,
+                    locked: true,
+                    error: "Too many failed attempts. Try again in " + remainingSec + "s."
+                };
+            }
+
+            const email = String(rawEmail || "").trim().toLowerCase();
+            const password = String(rawPassword || "");
+
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                return { ok: false, error: "Enter a valid Megamp work email address." };
+            }
+
+            if (password.trim().length === 0 || password.length < MIN_PASSWORD_LENGTH) {
+                return { ok: false, error: "Password must be at least " + MIN_PASSWORD_LENGTH + " characters." };
+            }
+
+            const account = AUTH_USERS.find(function (u) {
+                return u.email === email;
+            });
+
+            const candidateHash = account ? sha256Hex(account.salt + ":" + password) : "";
+            if (!account || candidateHash !== account.passwordHash) {
+                state.authFailedAttempts += 1;
+                if (state.authFailedAttempts >= MAX_AUTH_ATTEMPTS) {
+                    state.authLockoutUntil = Date.now() + LOCKOUT_DURATION_MS;
+                    state.authFailedAttempts = 0;
+                    return {
+                        ok: false,
+                        locked: true,
+                        error: "Too many failed attempts. Sign-in locked for 30 seconds."
+                    };
+                }
+                const remainingAttempts = MAX_AUTH_ATTEMPTS - state.authFailedAttempts;
+                return {
+                    ok: false,
+                    error: "Invalid email or password (" + remainingAttempts + " " +
+                        (remainingAttempts === 1 ? "attempt" : "attempts") + " remaining)."
+                };
+            }
+
+            state.authFailedAttempts = 0;
+            state.authLockoutUntil = 0;
+            state.currentUser = {
+                email: account.email,
+                role: account.role,
+                expiresAt: Date.now() + SESSION_DURATION_MS
+            };
+            saveSession();
+            return { ok: true, user: state.currentUser };
+        }
+
+        function signOutUser() {
+            state.currentUser = null;
+            state.pendingAuthAction = null;
+            saveSession();
+            renderDashboard();
+            showToast("Signed out. Returned to read-only Viewer access.", "success");
+        }
+
+        function validatePersistedState(parsed) {
+            if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+                return null;
+            }
+            if (parsed.version !== STORAGE_SCHEMA_VERSION) {
+                return null;
+            }
+            if (!Array.isArray(parsed.claims) || parsed.claims.length !== INITIAL_CLAIMS.length) {
+                return null;
+            }
+            if (!Array.isArray(parsed.activityHistory)) {
+                return null;
+            }
+
+            const expectedClaimNos = new Set(INITIAL_CLAIMS.map(function (claim) {
+                return claim.claimNo;
+            }));
+            const statusByClaimNo = new Map();
+
+            for (let i = 0; i < parsed.claims.length; i += 1) {
+                const savedClaim = parsed.claims[i];
+                if (!savedClaim || typeof savedClaim !== "object") {
+                    return null;
+                }
+                if (typeof savedClaim.claimNo !== "string" || !expectedClaimNos.has(savedClaim.claimNo)) {
+                    return null;
+                }
+                if (statusByClaimNo.has(savedClaim.claimNo)) {
+                    return null;
+                }
+                if (typeof savedClaim.status !== "string" || !VALID_STATUSES.includes(savedClaim.status)) {
+                    return null;
+                }
+                statusByClaimNo.set(savedClaim.claimNo, savedClaim.status);
+            }
+
+            if (statusByClaimNo.size !== INITIAL_CLAIMS.length) {
+                return null;
+            }
+
+            const validatedHistory = [];
+            for (let i = 0; i < parsed.activityHistory.length; i += 1) {
+                const entry = parsed.activityHistory[i];
+                if (!entry || typeof entry !== "object") {
+                    return null;
+                }
+                if (typeof entry.claimNo !== "string" || !expectedClaimNos.has(entry.claimNo)) {
+                    return null;
+                }
+                if (typeof entry.previousStatus !== "string" || typeof entry.newStatus !== "string") {
+                    return null;
+                }
+                if (!canTransition(entry.previousStatus, entry.newStatus)) {
+                    return null;
+                }
+                if (typeof entry.timestamp !== "string" || Number.isNaN(Date.parse(entry.timestamp))) {
+                    return null;
+                }
+                if (typeof entry.remarks !== "string" || entry.remarks.length > MAX_REMARKS_LENGTH) {
+                    return null;
+                }
+                if (entry.actorRole !== undefined && typeof entry.actorRole !== "string") {
+                    return null;
+                }
+
+                validatedHistory.push({
+                    claimNo: entry.claimNo,
+                    previousStatus: entry.previousStatus,
+                    newStatus: entry.newStatus,
+                    timestamp: entry.timestamp,
+                    remarks: entry.remarks,
+                    actorRole: entry.actorRole || ""
+                });
+            }
+
+            return {
+                statusByClaimNo: statusByClaimNo,
+                activityHistory: validatedHistory
+            };
+        }
+
+        function getAvailableStorage() {
+            try {
+                const storage = window.localStorage;
+                const probeKey = STORAGE_KEY + "__probe";
+                storage.setItem(probeKey, "1");
+                storage.removeItem(probeKey);
+                return storage;
+            } catch (_storageError) {
+                return null;
+            }
+        }
+
+        function loadState() {
+            state.claims = cloneClaims(INITIAL_CLAIMS);
+            state.activityHistory = [];
+
+            const storage = getAvailableStorage();
+            if (!storage) {
+                state.persistenceMode = "session";
+                return { corrupted: false };
+            }
+
+            state.persistenceMode = "saved";
+
+            let rawValue;
+            try {
+                rawValue = storage.getItem(STORAGE_KEY);
+            } catch (_readError) {
+                state.persistenceMode = "session";
+                return { corrupted: false };
+            }
+
+            if (rawValue === null) {
+                return { corrupted: false };
+            }
+
+            let parsed;
+            try {
+                parsed = JSON.parse(rawValue);
+            } catch (_parseError) {
+                return { corrupted: true };
+            }
+
+            const validated = validatePersistedState(parsed);
+            if (!validated) {
+                return { corrupted: true };
+            }
+
+            state.claims = INITIAL_CLAIMS.map(function (baseClaim) {
+                return {
+                    claimNo: baseClaim.claimNo,
+                    serial: baseClaim.serial,
+                    model: baseClaim.model,
+                    city: baseClaim.city,
+                    date: baseClaim.date,
+                    status: validated.statusByClaimNo.get(baseClaim.claimNo)
+                };
+            });
+            state.activityHistory = validated.activityHistory;
+            return { corrupted: false };
+        }
+
+        function saveState() {
+            const payload = {
+                version: STORAGE_SCHEMA_VERSION,
+                claims: state.claims.map(function (claim) {
+                    return {
+                        claimNo: claim.claimNo,
+                        status: claim.status
+                    };
+                }),
+                activityHistory: state.activityHistory
+            };
+
+            try {
+                window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+                state.persistenceMode = "saved";
+                return true;
+            } catch (_writeError) {
+                state.persistenceMode = "session";
+                return false;
+            }
+        }
+
+        function getStatusCounts() {
+            const counts = {
+                All: state.claims.length,
+                New: 0,
+                Inspection: 0,
+                Approved: 0,
+                Rejected: 0
+            };
+
+            state.claims.forEach(function (claim) {
+                if (Object.prototype.hasOwnProperty.call(counts, claim.status)) {
+                    counts[claim.status] += 1;
+                }
+            });
+
+            return counts;
+        }
+
+        function getResolutionStats(counts) {
+            const total = counts.All;
+            const resolvedCount = counts.Approved + counts.Rejected;
+            const resolutionRate = total === 0
+                ? 0
+                : ((counts.Approved + counts.Rejected) / total) * 100;
+            const formattedPercent = Number(resolutionRate.toFixed(1)) + "%";
+
+            return {
+                total: total,
+                resolvedCount: resolvedCount,
+                resolutionRate: resolutionRate,
+                formattedPercent: formattedPercent
+            };
+        }
+
+        function getFilteredClaims() {
+            const normalizedQuery = state.searchQuery.trim().toLowerCase();
+
+            return state.claims.filter(function (claim) {
+                const matchesStatus = state.statusFilter === "All" || claim.status === state.statusFilter;
+                if (!matchesStatus) {
+                    return false;
+                }
+
+                if (!normalizedQuery) {
+                    return true;
+                }
+
+                const claimNoMatches = claim.claimNo.toLowerCase().includes(normalizedQuery);
+                const serialMatches = claim.serial.toLowerCase().includes(normalizedQuery);
+                return claimNoMatches || serialMatches;
+            });
+        }
+
+        function compareClaimNumbers(aClaimNo, bClaimNo) {
+            const aNum = Number(String(aClaimNo).replace(/\D/g, ""));
+            const bNum = Number(String(bClaimNo).replace(/\D/g, ""));
+
+            if (!Number.isNaN(aNum) && !Number.isNaN(bNum) && aNum !== bNum) {
+                return aNum - bNum;
+            }
+            return String(aClaimNo).localeCompare(String(bClaimNo));
+        }
+
+        function getVisibleClaims() {
+            const filtered = getFilteredClaims();
+            const sortOrder = VALID_SORT_ORDERS.includes(state.sortOrder) ? state.sortOrder : "newest";
+
+            return filtered.slice().sort(function (a, b) {
+                if (sortOrder === "oldest") {
+                    const dateDiff = a.date.localeCompare(b.date);
+                    return dateDiff !== 0 ? dateDiff : compareClaimNumbers(a.claimNo, b.claimNo);
+                }
+                if (sortOrder === "claimAsc") {
+                    return compareClaimNumbers(a.claimNo, b.claimNo);
+                }
+                if (sortOrder === "claimDesc") {
+                    return compareClaimNumbers(b.claimNo, a.claimNo);
+                }
+                // Default: newest first, secondary sort by claim number ascending
+                const dateDiff = b.date.localeCompare(a.date);
+                return dateDiff !== 0 ? dateDiff : compareClaimNumbers(a.claimNo, b.claimNo);
+            });
+        }
+
+        function hasActiveFilters() {
+            return state.statusFilter !== "All" || state.searchQuery.trim().length > 0;
+        }
+
+        function recordStatusChange(claimNo, previousStatus, newStatus, remarks, actorRole) {
+            const eventRecord = {
+                claimNo: claimNo,
+                previousStatus: previousStatus,
+                newStatus: newStatus,
+                timestamp: new Date().toISOString(),
+                remarks: remarks,
+                actorRole: actorRole || getActiveRole()
+            };
+            state.activityHistory.push(eventRecord);
+            return eventRecord;
+        }
+
+        function getClaimHistory(claimNo) {
+            return state.activityHistory
+                .filter(function (entry) {
+                    return entry.claimNo === claimNo;
+                })
+                .slice()
+                .sort(function (a, b) {
+                    return a.timestamp.localeCompare(b.timestamp);
+                });
+        }
+
+        function updateClaimStatus(claimNo, nextStatus, remarks) {
+            if (isSessionExpired()) {
+                return {
+                    ok: false,
+                    error: "Your session expired. Please sign in again."
+                };
+            }
+
+            const claim = findClaimByNo(claimNo);
+            if (!claim) {
+                return {
+                    ok: false,
+                    error: "Claim " + String(claimNo) + " was not found."
+                };
+            }
+
+            if (!canTransition(claim.status, nextStatus)) {
+                return {
+                    ok: false,
+                    error: "Invalid status transition: " + claim.status + " cannot move to " + String(nextStatus) + "."
+                };
+            }
+
+            const activeRole = getActiveRole();
+            if (!state.currentUser || !canRolePerformTransition(activeRole, nextStatus)) {
+                return {
+                    ok: false,
+                    error: 'Authentication/role error: "' + activeRole + '" cannot transition claims to ' + String(nextStatus) + "."
+                };
+            }
+
+            const normalizedRemarks = typeof remarks === "string" ? remarks.trim() : "";
+            if (normalizedRemarks.length > MAX_REMARKS_LENGTH) {
+                return {
+                    ok: false,
+                    error: "Remarks cannot exceed " + MAX_REMARKS_LENGTH + " characters."
+                };
+            }
+
+            if (nextStatus === "Rejected" && normalizedRemarks.length === 0) {
+                return {
+                    ok: false,
+                    error: "Rejection remarks are required."
+                };
+            }
+
+            const previousStatus = claim.status;
+            claim.status = nextStatus;
+            recordStatusChange(
+                claim.claimNo,
+                previousStatus,
+                nextStatus,
+                normalizedRemarks,
+                activeRole
+            );
+            touchSession();
+            const saved = saveState();
+
+            return {
+                ok: true,
+                previousStatus: previousStatus,
+                claim: claim,
+                savedLocally: saved
+            };
+        }
+
+        function formatClaimDate(isoDate) {
+            const parts = String(isoDate).split("-");
+            if (parts.length !== 3) {
+                return String(isoDate);
+            }
+            const year = parts[0];
+            const month = Number(parts[1]);
+            const day = Number(parts[2]);
+
+            if (!/^\d{4}$/.test(year) || Number.isNaN(month) || Number.isNaN(day) || month < 1 || month > 12 || day < 1 || day > 31) {
+                return String(isoDate);
+            }
+
+            return year + "-" + String(month).padStart(2, "0") + "-" + String(day).padStart(2, "0");
+        }
+
+        function calculateClaimAgeLabel(isoDate) {
+            const parts = String(isoDate).split("-").map(Number);
+            if (parts.length !== 3 || parts.some(Number.isNaN)) {
+                return "Unavailable";
+            }
+
+            const claimUtc = Date.UTC(parts[0], parts[1] - 1, parts[2]);
+            const now = new Date();
+            const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+            const diffDays = Math.floor((todayUtc - claimUtc) / 86400000);
+
+            if (diffDays <= 0) {
+                return "0 days (Today)";
+            }
+            if (diffDays === 1) {
+                return "1 day";
+            }
+            return diffDays + " days";
+        }
+
+        function formatHistoryTimestamp(isoTimestamp) {
+            const date = new Date(isoTimestamp);
+            if (Number.isNaN(date.getTime())) {
+                return String(isoTimestamp);
+            }
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, "0");
+            const day = String(date.getDate()).padStart(2, "0");
+            const hours = String(date.getHours()).padStart(2, "0");
+            const minutes = String(date.getMinutes()).padStart(2, "0");
+            return year + "-" + month + "-" + day + " " + hours + ":" + minutes;
+        }
+
+        function getLocalIsoDate() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, "0");
+            const day = String(now.getDate()).padStart(2, "0");
+            return year + "-" + month + "-" + day;
+        }
+
+        function sanitizeCsvCell(rawValue) {
+            let value = String(rawValue === null || rawValue === undefined ? "" : rawValue);
+            if (/^[=+\-@\t\r]/.test(value)) {
+                value = "'" + value;
+            }
+            if (/[",\r\n]/.test(value)) {
+                return '"' + value.replace(/"/g, '""') + '"';
+            }
+            return value;
+        }
+
+        function buildCsvContent(claims) {
+            const headers = ["Claim Number", "Battery Serial", "Model", "City", "Claim Date", "Status"];
+            const rows = [headers.map(sanitizeCsvCell).join(",")];
+
+            claims.forEach(function (claim) {
+                rows.push([
+                    claim.claimNo,
+                    claim.serial,
+                    claim.model,
+                    claim.city,
+                    claim.date,
+                    claim.status
+                ].map(sanitizeCsvCell).join(","));
+            });
+
+            return rows.join("\r\n");
+        }
+
+        function exportCSV() {
+            const visibleClaims = getVisibleClaims();
+            if (visibleClaims.length === 0) {
+                showToast("No visible claims to export.", "error");
+                return;
+            }
+
+            const csvContent = buildCsvContent(visibleClaims);
+            const filename = "megamp-warranty-claims-" + getLocalIsoDate() + ".csv";
+            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+            const objectUrl = URL.createObjectURL(blob);
+
+            const link = document.createElement("a");
+            link.href = objectUrl;
+            link.download = filename;
+            link.hidden = true;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            setTimeout(function () {
+                URL.revokeObjectURL(objectUrl);
+            }, 1000);
+
+            showToast(
+                "CSV download initiated for " + visibleClaims.length + " " +
+                (visibleClaims.length === 1 ? "claim" : "claims") + " (" + filename + ").",
+                "success"
+            );
+        }
+
+        function clearFilters() {
+            if (!hasActiveFilters()) {
+                return;
+            }
+            state.searchQuery = "";
+            state.statusFilter = "All";
+            dom.searchInput.value = "";
+            renderDashboard();
+        }
+
+        function resetDemoData() {
+            state.claims = cloneClaims(INITIAL_CLAIMS);
+            state.activityHistory = [];
+            state.searchQuery = "";
+            state.statusFilter = "All";
+            state.sortOrder = "newest";
+            dom.searchInput.value = "";
+
+            try {
+                window.localStorage.removeItem(STORAGE_KEY);
+                state.persistenceMode = "saved";
+            } catch (_removeError) {
+                state.persistenceMode = "session";
+            }
+
+            closeActiveDialog(true, renderDashboard);
+            showToast("Demonstration data restored to the initial 15 claims.", "success");
+        }
+
+        // =====================================================================
+        // 4. Rendering
+        // =====================================================================
+
+        function createSvgIcon(pathData, size) {
+            const svgNs = "http://www.w3.org/2000/svg";
+            const svg = document.createElementNS(svgNs, "svg");
+            svg.setAttribute("width", String(size));
+            svg.setAttribute("height", String(size));
+            svg.setAttribute("viewBox", "0 0 20 20");
+            svg.setAttribute("fill", "none");
+            svg.setAttribute("aria-hidden", "true");
+
+            const path = document.createElementNS(svgNs, "path");
+            path.setAttribute("d", pathData);
+            path.setAttribute("stroke", "currentColor");
+            path.setAttribute("stroke-width", "1.7");
+            path.setAttribute("stroke-linecap", "round");
+            path.setAttribute("stroke-linejoin", "round");
+
+            svg.appendChild(path);
+            return svg;
+        }
+
+        function createStatusBadge(status) {
+            const badge = document.createElement("span");
+            badge.className = "status-badge status-badge--" + status.toLowerCase();
+
+            const dot = document.createElement("span");
+            dot.className = "status-dot";
+            dot.setAttribute("aria-hidden", "true");
+
+            const label = document.createElement("span");
+            label.textContent = status;
+
+            badge.appendChild(dot);
+            badge.appendChild(label);
+            return badge;
+        }
+
+        function createClaimActionButton(claim) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.dataset.claimAction = claim.claimNo;
+
+            const isSignedOut = !state.currentUser;
+            const activeRole = getActiveRole();
+            const showInspect = claim.status === "New" &&
+                (isSignedOut || canRolePerformTransition(activeRole, "Inspection"));
+            const showReview = claim.status === "Inspection" &&
+                (isSignedOut ||
+                 canRolePerformTransition(activeRole, "Approved") ||
+                 canRolePerformTransition(activeRole, "Rejected"));
+
+            if (showInspect) {
+                button.className = "btn btn-sm btn-accent";
+                button.textContent = "Start Inspection";
+                button.setAttribute("aria-label", "Start inspection for claim " + claim.claimNo);
+            } else if (showReview) {
+                button.className = "btn btn-sm btn-primary";
+                button.textContent = "Review Claim";
+                button.setAttribute("aria-label", "Review claim " + claim.claimNo);
+            } else {
+                button.className = "btn btn-sm btn-secondary";
+                button.textContent = "View Details";
+                button.setAttribute("aria-label", "View details for claim " + claim.claimNo);
+            }
+
+            return button;
+        }
+
+        function renderAuthControls() {
+            const activeRole = getActiveRole();
+            const roleConfig = ROLE_PERMISSIONS[activeRole] || ROLE_PERMISSIONS.Viewer;
+
+            if (state.currentUser) {
+                dom.authStatusChip.className = "auth-status-chip auth-status-chip--signed-in";
+                dom.authStatusText.textContent = "Role: " + state.currentUser.role;
+                dom.authActionBtn.className = "btn btn-header btn-header--ghost";
+                dom.authActionBtn.textContent = "Sign Out";
+                dom.rolePermissionBadge.textContent = "Signed in: " + state.currentUser.role;
+                dom.rolePermissionText.textContent = roleConfig.summary;
+            } else {
+                dom.authStatusChip.className = "auth-status-chip";
+                dom.authStatusText.textContent = "Viewer (Read-Only)";
+                dom.authActionBtn.className = "btn btn-header";
+                dom.authActionBtn.textContent = "Staff Sign In";
+                dom.rolePermissionBadge.textContent = "Access: " + roleConfig.label;
+                dom.rolePermissionText.textContent = roleConfig.summary;
+            }
+        }
+
+        function renderDemoCredentialsTable() {
+            const fragment = document.createDocumentFragment();
+
+            EVALUATOR_DEMO_ACCOUNTS.forEach(function (account) {
+                const row = document.createElement("tr");
+
+                const roleCell = document.createElement("td");
+                roleCell.textContent = account.role;
+
+                const emailCell = document.createElement("td");
+                emailCell.className = "demo-creds-mono";
+                emailCell.textContent = account.email;
+
+                const passCell = document.createElement("td");
+                passCell.className = "demo-creds-mono";
+                passCell.textContent = account.pass;
+
+                const actionCell = document.createElement("td");
+                const fillBtn = document.createElement("button");
+                fillBtn.type = "button";
+                fillBtn.className = "btn btn-secondary btn-xs";
+                fillBtn.dataset.fillEmail = account.email;
+                fillBtn.dataset.fillPass = account.pass;
+                fillBtn.textContent = "Fill";
+                fillBtn.setAttribute("aria-label", "Fill demo credentials for " + account.role);
+                actionCell.appendChild(fillBtn);
+
+                row.appendChild(roleCell);
+                row.appendChild(emailCell);
+                row.appendChild(passCell);
+                row.appendChild(actionCell);
+                fragment.appendChild(row);
+            });
+
+            dom.demoCredsTbody.replaceChildren(fragment);
+        }
+
+        function renderPersistenceStatus() {
+            const isSessionOnly = state.persistenceMode === "session";
+            dom.persistenceBadge.className =
+                "demo-data-note" + (isSessionOnly ? " demo-data-note--session" : "");
+            dom.persistenceText.textContent = isSessionOnly
+                ? "Fictional demo data \u00B7 Session only \u2014 local storage unavailable"
+                : "Fictional demo data \u00B7 Changes saved locally";
+        }
+
+        function renderSummaryCards() {
+            const counts = getStatusCounts();
+            const fragment = document.createDocumentFragment();
+
+            SUMMARY_CARD_DEFINITIONS.forEach(function (cardDef) {
+                const isSelected = state.statusFilter === cardDef.key;
+                const cardBtn = document.createElement("button");
+                cardBtn.type = "button";
+                cardBtn.className = "summary-card" + (isSelected ? " is-selected" : "");
+                cardBtn.dataset.statusFilter = cardDef.key;
+                cardBtn.setAttribute("aria-pressed", String(isSelected));
+                cardBtn.setAttribute(
+                    "aria-label",
+                    cardDef.label + ": " + counts[cardDef.key] + " claims. " +
+                    (cardDef.key === "All" ? "Show all statuses." : "Filter by " + cardDef.label + ".")
+                );
+
+                const topRow = document.createElement("div");
+                topRow.className = "summary-card-top";
+
+                const labelSpan = document.createElement("span");
+                labelSpan.className = "summary-label";
+                labelSpan.textContent = cardDef.label;
+
+                const iconWrap = document.createElement("span");
+                iconWrap.className = "summary-icon " + cardDef.iconClass;
+                iconWrap.appendChild(createSvgIcon(cardDef.iconPath, 16));
+
+                topRow.appendChild(labelSpan);
+                topRow.appendChild(iconWrap);
+
+                const bottomRow = document.createElement("div");
+                bottomRow.className = "summary-bottom";
+
+                const countSpan = document.createElement("span");
+                countSpan.className = "summary-count";
+                countSpan.textContent = String(counts[cardDef.key]);
+
+                const hintSpan = document.createElement("span");
+                hintSpan.className = "summary-filter-hint";
+                hintSpan.textContent = isSelected ? "Active" : cardDef.hint;
+
+                bottomRow.appendChild(countSpan);
+                bottomRow.appendChild(hintSpan);
+
+                cardBtn.appendChild(topRow);
+                cardBtn.appendChild(bottomRow);
+                fragment.appendChild(cardBtn);
+            });
+
+            dom.summaryGrid.replaceChildren(fragment);
+        }
+
+        function renderAnalytics() {
+            const counts = getStatusCounts();
+            const stats = getResolutionStats(counts);
+
+            dom.resolutionRateValue.textContent = stats.formattedPercent + " resolved";
+            dom.resolutionRateDetail.textContent =
+                stats.formattedPercent + " resolved \u2014 " + stats.resolvedCount + " of " + stats.total + " claims";
+
+            const trackFragment = document.createDocumentFragment();
+            const legendFragment = document.createDocumentFragment();
+            const summaryParts = [];
+
+            DISTRIBUTION_SEGMENTS.forEach(function (item) {
+                const count = counts[item.status];
+                const percentage = stats.total === 0 ? 0 : (count / stats.total) * 100;
+                summaryParts.push(item.status + ": " + count);
+
+                if (count > 0) {
+                    const segment = document.createElement("div");
+                    segment.className = "distribution-segment " + item.segmentClass;
+                    segment.style.width = percentage.toFixed(2) + "%";
+                    trackFragment.appendChild(segment);
+                }
+
+                const isSelected = state.statusFilter === item.status;
+                const chip = document.createElement("button");
+                chip.type = "button";
+                chip.className = "legend-chip" + (isSelected ? " is-selected" : "");
+                chip.dataset.statusFilter = item.status;
+                chip.setAttribute("aria-pressed", String(isSelected));
+                chip.setAttribute("aria-label", "Filter by " + item.status + " (" + count + " claims)");
+
+                const swatch = document.createElement("span");
+                swatch.className = "legend-swatch " + item.swatchClass;
+                swatch.setAttribute("aria-hidden", "true");
+
+                const nameSpan = document.createElement("span");
+                nameSpan.textContent = item.status;
+
+                const countSpan = document.createElement("span");
+                countSpan.className = "legend-count";
+                countSpan.textContent = String(count);
+
+                chip.appendChild(swatch);
+                chip.appendChild(nameSpan);
+                chip.appendChild(countSpan);
+                legendFragment.appendChild(chip);
+            });
+
+            dom.distributionTrack.setAttribute(
+                "aria-label",
+                "Status distribution across " + stats.total + " claims: " + summaryParts.join(", ")
+            );
+            dom.distributionTrack.replaceChildren(trackFragment);
+            dom.distributionLegend.replaceChildren(legendFragment);
+        }
+
+        function renderFilterControls() {
+            dom.statusFilterSelect.value = state.statusFilter;
+            dom.sortOrderSelect.value = state.sortOrder;
+            if (dom.searchInput.value !== state.searchQuery) {
+                dom.searchInput.value = state.searchQuery;
+            }
+            dom.clearFiltersBtn.disabled = !hasActiveFilters();
+        }
+
+        function renderClaimsTable() {
+            const visibleClaims = getVisibleClaims();
+            const totalCount = state.claims.length;
+            const visibleCount = visibleClaims.length;
+
+            dom.resultCount.textContent = "Showing " + visibleCount + " of " + totalCount + " claims";
+            dom.exportCsvBtn.disabled = visibleCount === 0;
+
+            if (visibleCount === 0) {
+                dom.claimsTbody.replaceChildren();
+                dom.tableScroll.hidden = true;
+                dom.emptyState.hidden = false;
+
+                const trimmedQuery = state.searchQuery.trim();
+                if (trimmedQuery && state.statusFilter !== "All") {
+                    dom.emptyStateMessage.textContent =
+                        'No claims in "' + state.statusFilter + '" status match "' + trimmedQuery + '".';
+                } else if (trimmedQuery) {
+                    dom.emptyStateMessage.textContent =
+                        'No claim numbers or serial numbers match "' + trimmedQuery + '".';
+                } else if (state.statusFilter !== "All") {
+                    dom.emptyStateMessage.textContent =
+                        'There are currently no claims with "' + state.statusFilter + '" status.';
+                } else {
+                    dom.emptyStateMessage.textContent = "No warranty claims are available.";
+                }
+                return;
+            }
+
+            dom.tableScroll.hidden = false;
+            dom.emptyState.hidden = true;
+
+            const fragment = document.createDocumentFragment();
+
+            visibleClaims.forEach(function (claim) {
+                const row = document.createElement("tr");
+
+                const claimNoCell = document.createElement("td");
+                claimNoCell.className = "cell-claim-no";
+                const claimNoBtn = document.createElement("button");
+                claimNoBtn.type = "button";
+                claimNoBtn.className = "claim-no-btn";
+                claimNoBtn.dataset.claimDetails = claim.claimNo;
+                claimNoBtn.textContent = claim.claimNo;
+                claimNoBtn.setAttribute("aria-label", "Open details and history for claim " + claim.claimNo);
+                claimNoCell.appendChild(claimNoBtn);
+
+                const serialCell = document.createElement("td");
+                serialCell.className = "cell-serial";
+                serialCell.textContent = claim.serial;
+
+                const modelCell = document.createElement("td");
+                modelCell.textContent = claim.model;
+
+                const cityCell = document.createElement("td");
+                cityCell.textContent = claim.city;
+
+                const dateCell = document.createElement("td");
+                dateCell.className = "cell-date";
+                dateCell.textContent = formatClaimDate(claim.date);
+
+                const statusCell = document.createElement("td");
+                statusCell.appendChild(createStatusBadge(claim.status));
+
+                const actionCell = document.createElement("td");
+                actionCell.className = "col-action";
+                actionCell.appendChild(createClaimActionButton(claim));
+
+                row.appendChild(claimNoCell);
+                row.appendChild(serialCell);
+                row.appendChild(modelCell);
+                row.appendChild(cityCell);
+                row.appendChild(dateCell);
+                row.appendChild(statusCell);
+                row.appendChild(actionCell);
+
+                fragment.appendChild(row);
+            });
+
+            dom.claimsTbody.replaceChildren(fragment);
+        }
+
+        function renderDashboard() {
+            renderPersistenceStatus();
+            renderAuthControls();
+            renderSummaryCards();
+            renderAnalytics();
+            renderFilterControls();
+            renderClaimsTable();
+        }
+
+        function showToast(message, variant) {
+            if (state.toastTimerId !== null) {
+                clearTimeout(state.toastTimerId);
+                state.toastTimerId = null;
+            }
+
+            dom.toastBanner.className = "toast " + (variant === "error" ? "toast--error" : "toast--success");
+            dom.toastMessage.textContent = message;
+            dom.toastBanner.hidden = false;
+
+            state.toastTimerId = setTimeout(function () {
+                hideToast();
+            }, 5000);
+        }
+
+        function hideToast() {
+            if (state.toastTimerId !== null) {
+                clearTimeout(state.toastTimerId);
+                state.toastTimerId = null;
+            }
+            dom.toastBanner.hidden = true;
+            dom.toastMessage.textContent = "";
+        }
+
+        // =====================================================================
+        // 5. Dialog handling & claim history rendering
+        // =====================================================================
+
+        function populateDetailGrid(container, claim, includeClaimAge) {
+            const fields = [
+                { label: "Claim Number", value: claim.claimNo, mono: true },
+                { label: "Battery Serial Number", value: claim.serial, mono: true },
+                { label: "Battery Model", value: claim.model, mono: false },
+                { label: "City", value: claim.city, mono: false },
+                { label: "Claim Date", value: formatClaimDate(claim.date), mono: false },
+                { label: "Current Status", status: claim.status }
+            ];
+
+            if (includeClaimAge) {
+                fields.splice(5, 0, {
+                    label: "Claim Age",
+                    value: calculateClaimAgeLabel(claim.date),
+                    mono: false
+                });
+            }
+
+            const fragment = document.createDocumentFragment();
+
+            fields.forEach(function (field) {
+                const item = document.createElement("div");
+                item.className = "detail-item";
+
+                const dt = document.createElement("dt");
+                dt.className = "detail-label";
+                dt.textContent = field.label;
+
+                const dd = document.createElement("dd");
+                dd.className = "detail-value" + (field.mono ? " detail-value--mono" : "");
+
+                if (field.status) {
+                    dd.appendChild(createStatusBadge(field.status));
+                } else {
+                    dd.textContent = field.value;
+                }
+
+                item.appendChild(dt);
+                item.appendChild(dd);
+                fragment.appendChild(item);
+            });
+
+            container.replaceChildren(fragment);
+        }
+
+        function renderClaimLifecycle(claim) {
+            const status = claim.status;
+            const stages = [
+                {
+                    stage: "Stage 1",
+                    name: "New",
+                    stateText: status === "New" ? "Current stage" : "Completed",
+                    className: status === "New" ? "lifecycle-step--current" : "lifecycle-step--done"
+                },
+                {
+                    stage: "Stage 2",
+                    name: "Inspection",
+                    stateText: status === "New"
+                        ? "Pending"
+                        : status === "Inspection"
+                            ? "Current stage"
+                            : "Completed",
+                    className: status === "New"
+                        ? ""
+                        : status === "Inspection"
+                            ? "lifecycle-step--current-inspection"
+                            : "lifecycle-step--done"
+                },
+                {
+                    stage: "Stage 3",
+                    name: status === "Rejected"
+                        ? "Rejected"
+                        : status === "Approved"
+                            ? "Approved"
+                            : "Final Decision",
+                    stateText: status === "Approved"
+                        ? "Completed (Final)"
+                        : status === "Rejected"
+                            ? "Rejected (Final)"
+                            : "Pending",
+                    className: status === "Approved"
+                        ? "lifecycle-step--done"
+                        : status === "Rejected"
+                            ? "lifecycle-step--rejected"
+                            : ""
+                }
+            ];
+
+            const fragment = document.createDocumentFragment();
+
+            stages.forEach(function (step) {
+                const li = document.createElement("li");
+                li.className = "lifecycle-step" + (step.className ? " " + step.className : "");
+
+                const stageLabel = document.createElement("span");
+                stageLabel.className = "lifecycle-step-stage";
+                stageLabel.textContent = step.stage;
+
+                const nameLabel = document.createElement("span");
+                nameLabel.className = "lifecycle-step-name";
+                nameLabel.textContent = step.name;
+
+                const stateLabel = document.createElement("span");
+                stateLabel.className = "lifecycle-step-state";
+                stateLabel.textContent = step.stateText;
+
+                li.appendChild(stageLabel);
+                li.appendChild(nameLabel);
+                li.appendChild(stateLabel);
+                fragment.appendChild(li);
+            });
+
+            dom.claimLifecycleList.replaceChildren(fragment);
+        }
+
+        function renderClaimHistory(claim) {
+            const fragment = document.createDocumentFragment();
+            const initialRecord = findInitialClaimByNo(claim.claimNo);
+            const initialStatus = initialRecord ? initialRecord.status : claim.status;
+            const recordedEvents = getClaimHistory(claim.claimNo);
+
+            const baselineItem = document.createElement("li");
+            baselineItem.className = "history-item";
+
+            const baselineTop = document.createElement("div");
+            baselineTop.className = "history-item-top";
+
+            const baselineLabel = document.createElement("span");
+            baselineLabel.className = "history-transition";
+            baselineLabel.textContent = "Initial Known Status: ";
+            baselineLabel.appendChild(createStatusBadge(initialStatus));
+
+            const baselineDate = document.createElement("span");
+            baselineDate.className = "history-time";
+            baselineDate.textContent = "Claim date " + formatClaimDate(claim.date);
+
+            baselineTop.appendChild(baselineLabel);
+            baselineTop.appendChild(baselineDate);
+
+            const baselineText = document.createElement("p");
+            baselineText.className = "history-baseline";
+            baselineText.textContent =
+                "Earlier transition timestamps were not recorded in the demonstration dataset.";
+
+            baselineItem.appendChild(baselineTop);
+            baselineItem.appendChild(baselineText);
+            fragment.appendChild(baselineItem);
+
+            recordedEvents.forEach(function (entry) {
+                const item = document.createElement("li");
+                item.className = "history-item";
+
+                const topRow = document.createElement("div");
+                topRow.className = "history-item-top";
+
+                const transitionSpan = document.createElement("span");
+                transitionSpan.className = "history-transition";
+                transitionSpan.appendChild(createStatusBadge(entry.previousStatus));
+
+                const arrowSpan = document.createElement("span");
+                arrowSpan.setAttribute("aria-hidden", "true");
+                arrowSpan.textContent = "\u2192";
+
+                transitionSpan.appendChild(arrowSpan);
+                transitionSpan.appendChild(createStatusBadge(entry.newStatus));
+
+                const timeSpan = document.createElement("span");
+                timeSpan.className = "history-time";
+                timeSpan.textContent = formatHistoryTimestamp(entry.timestamp) +
+                    (entry.actorRole ? " \u00B7 Role: " + entry.actorRole : "");
+
+                topRow.appendChild(transitionSpan);
+                topRow.appendChild(timeSpan);
+                item.appendChild(topRow);
+
+                if (entry.remarks) {
+                    const remarksPara = document.createElement("p");
+                    remarksPara.className = "history-remarks";
+                    remarksPara.textContent = "Remarks: " + entry.remarks;
+                    item.appendChild(remarksPara);
+                }
+
+                fragment.appendChild(item);
+            });
+
+            dom.claimHistoryList.replaceChildren(fragment);
+        }
+
+        function setRemarksValidationError(message) {
+            if (!message) {
+                dom.reviewRemarksInput.setAttribute("aria-invalid", "false");
+                dom.reviewRemarksError.textContent = "";
+                dom.reviewRemarksError.hidden = true;
+                return;
+            }
+            dom.reviewRemarksInput.setAttribute("aria-invalid", "true");
+            dom.reviewRemarksError.textContent = message;
+            dom.reviewRemarksError.hidden = false;
+        }
+
+        function updateRemarksCounter() {
+            const len = dom.reviewRemarksInput.value.length;
+            dom.reviewRemarksCounter.textContent = len + " / " + MAX_REMARKS_LENGTH;
+        }
+
+        function prepareDialogOpen(dialog, claimNo, triggerType, triggerEl) {
+            state.activeDialog = dialog;
+            state.activeClaimNo = claimNo;
+            state.pendingDecision = null;
+            state.lastTriggerType = triggerType;
+            state.lastTriggerClaimNo = claimNo;
+            state.lastTriggerElement = triggerEl || null;
+        }
+
+        function setLoginError(message) {
+            if (!message) {
+                dom.loginError.textContent = "";
+                dom.loginError.hidden = true;
+                return;
+            }
+            dom.loginError.textContent = message;
+            dom.loginError.hidden = false;
+        }
+
+        function stopLockoutCountdown() {
+            if (state.lockoutTimerId !== null) {
+                clearInterval(state.lockoutTimerId);
+                state.lockoutTimerId = null;
+            }
+        }
+
+        function syncLoginLockoutUi() {
+            const remainingMs = state.authLockoutUntil - Date.now();
+            if (remainingMs <= 0) {
+                stopLockoutCountdown();
+                dom.loginSubmitBtn.disabled = false;
+                return;
+            }
+            const remainingSec = Math.ceil(remainingMs / 1000);
+            dom.loginSubmitBtn.disabled = true;
+            setLoginError("Too many failed attempts. Sign-in locked for " + remainingSec + "s.");
+        }
+
+        function startLockoutCountdown() {
+            stopLockoutCountdown();
+            syncLoginLockoutUi();
+            state.lockoutTimerId = setInterval(function () {
+                if (Date.now() >= state.authLockoutUntil) {
+                    stopLockoutCountdown();
+                    dom.loginSubmitBtn.disabled = false;
+                    setLoginError("");
+                } else {
+                    syncLoginLockoutUi();
+                }
+            }, 1000);
+        }
+
+        function openSignInDialog(triggerEl, contextMessage, pendingAction) {
+            prepareDialogOpen(dom.signInDialog, null, "auth", triggerEl || dom.authActionBtn);
+            state.pendingAuthAction = pendingAction || null;
+
+            dom.loginEmail.value = "";
+            dom.loginPassword.value = "";
+            dom.loginPassword.type = "password";
+            dom.togglePasswordBtn.textContent = "Show";
+            dom.togglePasswordBtn.setAttribute("aria-pressed", "false");
+            dom.demoCredentialsDetails.open = false;
+            setLoginError("");
+
+            if (contextMessage) {
+                dom.loginContextBanner.textContent = contextMessage;
+                dom.loginContextBanner.hidden = false;
+            } else {
+                dom.loginContextBanner.textContent = "";
+                dom.loginContextBanner.hidden = true;
+            }
+
+            if (Date.now() < state.authLockoutUntil) {
+                startLockoutCountdown();
+            } else {
+                dom.loginSubmitBtn.disabled = false;
+            }
+
+            dom.signInDialog.showModal();
+            dom.loginEmail.focus();
+        }
+
+        function openStartInspectionDialog(claimNo, triggerEl) {
+            const claim = findClaimByNo(claimNo);
+            if (!claim || !canTransition(claim.status, "Inspection")) {
+                showToast("Claim " + claimNo + " is not eligible to start inspection.", "error");
+                return;
+            }
+            if (!state.currentUser) {
+                openSignInDialog(
+                    triggerEl,
+                    "Sign in as Inspection Staff to move claim " + claim.claimNo + " to Inspection.",
+                    { claimNo: claim.claimNo, action: "inspect" }
+                );
+                return;
+            }
+            if (!canRolePerformTransition(getActiveRole(), "Inspection")) {
+                openClaimDetails(claimNo, triggerEl, "action");
+                return;
+            }
+
+            prepareDialogOpen(dom.startInspectionDialog, claim.claimNo, "action", triggerEl);
+            populateDetailGrid(dom.startInspectionDetails, claim, false);
+            dom.startInspectionDialog.showModal();
+            dom.cancelInspectionBtn.focus();
+        }
+
+        function setReviewConfirmationStep(decision) {
+            state.pendingDecision = decision;
+
+            if (!decision) {
+                dom.reviewConfirmPanel.hidden = true;
+                dom.reviewConfirmRemarks.hidden = true;
+                dom.reviewConfirmRemarks.textContent = "";
+                dom.reviewRemarksInput.readOnly = false;
+                dom.reviewActionsFooter.hidden = false;
+                dom.reviewConfirmFooter.hidden = true;
+                return;
+            }
+
+            const isApprove = decision === "Approved";
+            const trimmedRemarks = dom.reviewRemarksInput.value.trim();
+
+            dom.reviewConfirmTitle.textContent = isApprove
+                ? "Confirm Final Claim Approval"
+                : "Confirm Final Claim Rejection";
+            dom.reviewConfirmText.textContent = isApprove
+                ? "Claim " + state.activeClaimNo + " will be permanently marked Approved. This decision cannot be undone."
+                : "Claim " + state.activeClaimNo + " will be permanently marked Rejected. This decision cannot be undone.";
+
+            if (trimmedRemarks) {
+                dom.reviewConfirmRemarks.textContent = "Recorded remarks: " + trimmedRemarks;
+                dom.reviewConfirmRemarks.hidden = false;
+            } else {
+                dom.reviewConfirmRemarks.textContent = "";
+                dom.reviewConfirmRemarks.hidden = true;
+            }
+
+            dom.reviewRemarksInput.readOnly = true;
+            dom.reviewConfirmDecisionBtn.className = "btn " + (isApprove ? "btn-approve" : "btn-reject-solid");
+            dom.reviewConfirmDecisionBtn.textContent = isApprove ? "Confirm Approval" : "Confirm Rejection";
+
+            dom.reviewConfirmPanel.hidden = false;
+            dom.reviewActionsFooter.hidden = true;
+            dom.reviewConfirmFooter.hidden = false;
+            dom.reviewBackBtn.focus();
+        }
+
+        function openReviewDialog(claimNo, triggerEl) {
+            const claim = findClaimByNo(claimNo);
+            if (!claim || claim.status !== "Inspection") {
+                showToast("Claim " + claimNo + " is not currently under inspection.", "error");
+                return;
+            }
+            if (!state.currentUser) {
+                openSignInDialog(
+                    triggerEl,
+                    "Sign in as Warranty Manager to approve or reject claim " + claim.claimNo + ".",
+                    { claimNo: claim.claimNo, action: "review" }
+                );
+                return;
+            }
+            if (!canRolePerformTransition(getActiveRole(), "Approved") &&
+                !canRolePerformTransition(getActiveRole(), "Rejected")) {
+                openClaimDetails(claimNo, triggerEl, "action");
+                return;
+            }
+
+            prepareDialogOpen(dom.reviewClaimDialog, claim.claimNo, "action", triggerEl);
+            dom.reviewRemarksInput.value = "";
+            dom.reviewRemarksInput.readOnly = false;
+            updateRemarksCounter();
+            setRemarksValidationError("");
+
+            populateDetailGrid(dom.reviewClaimDetails, claim, false);
+            setReviewConfirmationStep(null);
+            dom.reviewClaimDialog.showModal();
+            dom.reviewCancelBtn.focus();
+        }
+
+        function openClaimDetails(claimNo, triggerEl, triggerType) {
+            const claim = findClaimByNo(claimNo);
+            if (!claim) {
+                showToast("Claim " + claimNo + " could not be found.", "error");
+                return;
+            }
+
+            prepareDialogOpen(dom.claimDetailsDialog, claim.claimNo, triggerType || "action", triggerEl);
+            populateDetailGrid(dom.claimDetailsGrid, claim, true);
+            renderClaimLifecycle(claim);
+            renderClaimHistory(claim);
+
+            const notice = DETAILS_NOTICE_BY_STATUS[claim.status] || DETAILS_NOTICE_BY_STATUS.New;
+            dom.claimDetailsNotice.className = notice.className;
+            const activeRole = getActiveRole();
+
+            if (claim.status === "New" && !canRolePerformTransition(activeRole, "Inspection")) {
+                dom.claimDetailsNotice.textContent =
+                    'Read-only under role "' + activeRole + '". Sign in as Inspection Staff to move New claims to Inspection.';
+            } else if (claim.status === "Inspection" &&
+                       !canRolePerformTransition(activeRole, "Approved") &&
+                       !canRolePerformTransition(activeRole, "Rejected")) {
+                dom.claimDetailsNotice.textContent =
+                    'Read-only under role "' + activeRole + '". Sign in as Warranty Manager to approve or reject Inspection claims.';
+            } else {
+                dom.claimDetailsNotice.textContent = notice.text;
+            }
+
+            dom.claimDetailsDialog.showModal();
+            dom.detailsCloseBtn.focus();
+        }
+
+        function openResetDemoDialog(triggerEl) {
+            prepareDialogOpen(dom.resetDemoDialog, null, "reset", triggerEl || dom.resetDemoBtn);
+            dom.resetDemoDialog.showModal();
+            dom.resetCancelBtn.focus();
+        }
+
+        function restoreFocusAfterDialog() {
+            if (state.lastTriggerType === "reset") {
+                dom.resetDemoBtn.focus();
+                return;
+            }
+            if (state.lastTriggerType === "auth") {
+                dom.authActionBtn.focus();
+                return;
+            }
+
+            if (state.lastTriggerClaimNo) {
+                const attr = state.lastTriggerType === "details" ? "data-claim-details" : "data-claim-action";
+                const updatedRowButton = dom.claimsTbody.querySelector(
+                    "button[" + attr + '="' + state.lastTriggerClaimNo + '"]'
+                );
+                if (updatedRowButton) {
+                    updatedRowButton.focus();
+                    return;
+                }
+            }
+
+            if (state.lastTriggerElement && document.contains(state.lastTriggerElement)) {
+                state.lastTriggerElement.focus();
+                return;
+            }
+
+            const selectedCard = dom.summaryGrid.querySelector(".summary-card.is-selected");
+            if (selectedCard) {
+                selectedCard.focus();
+                return;
+            }
+
+            dom.claimsRegister.focus();
+        }
+
+        function closeActiveDialog(shouldRestoreFocus, onAfterClose) {
+            const dialog = state.activeDialog;
+            state.activeDialog = null;
+            state.activeClaimNo = null;
+            state.pendingDecision = null;
+            stopLockoutCountdown();
+
+            if (dialog && dialog.open) {
+                dialog.close();
+            }
+
+            if (typeof onAfterClose === "function") {
+                onAfterClose();
+            }
+
+            if (shouldRestoreFocus !== false) {
+                restoreFocusAfterDialog();
+            }
+
+            state.lastTriggerType = null;
+            state.lastTriggerClaimNo = null;
+            state.lastTriggerElement = null;
+        }
+
+        function commitClaimTransition(claimNo, nextStatus, remarks) {
+            const result = updateClaimStatus(claimNo, nextStatus, remarks);
+            if (!result.ok) {
+                showToast(result.error, "error");
+                closeActiveDialog(true);
+                return;
+            }
+
+            const activeFilterBeforeUpdate = state.statusFilter;
+            closeActiveDialog(true, renderDashboard);
+
+            const removedFromFilter =
+                activeFilterBeforeUpdate !== "All" && result.claim.status !== activeFilterBeforeUpdate;
+
+            if (removedFromFilter) {
+                showToast(
+                    "Claim " + result.claim.claimNo + " updated to " + result.claim.status +
+                    " and removed from the " + activeFilterBeforeUpdate + " filter.",
+                    "success"
+                );
+            } else {
+                showToast(
+                    "Claim " + result.claim.claimNo + " moved from " +
+                    result.previousStatus + " to " + result.claim.status + ".",
+                    "success"
+                );
+            }
+        }
+
+        // =====================================================================
+        // 6. Event listeners
+        // =====================================================================
+
+        function handleStatusFilterSelection(selectedStatus) {
+            state.statusFilter = selectedStatus;
+            renderDashboard();
+        }
+
+        function startReviewDecision(decision) {
+            const trimmedRemarks = dom.reviewRemarksInput.value.trim();
+            if (decision === "Rejected" && trimmedRemarks.length === 0) {
+                setRemarksValidationError("Rejection remarks are required before rejecting this claim.");
+                dom.reviewRemarksInput.focus();
+                return;
+            }
+            if (trimmedRemarks.length > MAX_REMARKS_LENGTH) {
+                setRemarksValidationError("Remarks cannot exceed " + MAX_REMARKS_LENGTH + " characters.");
+                dom.reviewRemarksInput.focus();
+                return;
+            }
+            setRemarksValidationError("");
+            setReviewConfirmationStep(decision);
+        }
+
+        function handleSignInSubmit(event) {
+            event.preventDefault();
+            const result = authenticateCredentials(dom.loginEmail.value, dom.loginPassword.value);
+            if (!result.ok) {
+                setLoginError(result.error);
+                if (result.locked) {
+                    startLockoutCountdown();
+                } else {
+                    dom.loginPassword.focus();
+                }
+                return;
+            }
+
+            const pendingAction = state.pendingAuthAction;
+            state.pendingAuthAction = null;
+            closeActiveDialog(true, renderDashboard);
+
+            if (pendingAction) {
+                const targetBtn = dom.claimsTbody.querySelector(
+                    'button[data-claim-action="' + pendingAction.claimNo + '"]'
+                );
+                if (pendingAction.action === "inspect" && canRolePerformTransition(result.user.role, "Inspection")) {
+                    openStartInspectionDialog(pendingAction.claimNo, targetBtn);
+                    return;
+                }
+                if (pendingAction.action === "review" &&
+                    (canRolePerformTransition(result.user.role, "Approved") ||
+                     canRolePerformTransition(result.user.role, "Rejected"))) {
+                    openReviewDialog(pendingAction.claimNo, targetBtn);
+                    return;
+                }
+                showToast(
+                    "Signed in as " + result.user.role +
+                    ". That role cannot execute the requested claim transition.",
+                    "error"
+                );
+                return;
+            }
+
+            showToast("Signed in as " + result.user.role + ".", "success");
+        }
+
+        function bindEventListeners() {
+            dom.authActionBtn.addEventListener("click", function () {
+                if (state.currentUser) {
+                    signOutUser();
+                } else {
+                    openSignInDialog(dom.authActionBtn, "", null);
+                }
+            });
+
+            dom.signInForm.addEventListener("submit", handleSignInSubmit);
+
+            dom.togglePasswordBtn.addEventListener("click", function () {
+                const isHidden = dom.loginPassword.type === "password";
+                dom.loginPassword.type = isHidden ? "text" : "password";
+                dom.togglePasswordBtn.textContent = isHidden ? "Hide" : "Show";
+                dom.togglePasswordBtn.setAttribute("aria-pressed", String(isHidden));
+            });
+
+            dom.demoCredsTbody.addEventListener("click", function (event) {
+                const fillBtn = event.target.closest("button[data-fill-email]");
+                if (!fillBtn) {
+                    return;
+                }
+                dom.loginEmail.value = fillBtn.dataset.fillEmail;
+                dom.loginPassword.value = fillBtn.dataset.fillPass;
+                setLoginError("");
+                dom.loginSubmitBtn.focus();
+            });
+
+            dom.summaryGrid.addEventListener("click", function (event) {
+                const card = event.target.closest("button[data-status-filter]");
+                if (!card) {
+                    return;
+                }
+                handleStatusFilterSelection(card.dataset.statusFilter);
+            });
+
+            dom.distributionLegend.addEventListener("click", function (event) {
+                const chip = event.target.closest("button[data-status-filter]");
+                if (!chip) {
+                    return;
+                }
+                handleStatusFilterSelection(chip.dataset.statusFilter);
+            });
+
+            dom.searchInput.addEventListener("input", function (event) {
+                state.searchQuery = event.target.value;
+                renderFilterControls();
+                renderClaimsTable();
+            });
+
+            dom.statusFilterSelect.addEventListener("change", function (event) {
+                handleStatusFilterSelection(event.target.value);
+            });
+
+            dom.sortOrderSelect.addEventListener("change", function (event) {
+                const nextOrder = event.target.value;
+                state.sortOrder = VALID_SORT_ORDERS.includes(nextOrder) ? nextOrder : "newest";
+                renderClaimsTable();
+            });
+
+            dom.clearFiltersBtn.addEventListener("click", function () {
+                clearFilters();
+            });
+
+            dom.emptyClearFiltersBtn.addEventListener("click", function () {
+                clearFilters();
+                dom.searchInput.focus();
+            });
+
+            dom.exportCsvBtn.addEventListener("click", function () {
+                exportCSV();
+            });
+
+            dom.resetDemoBtn.addEventListener("click", function () {
+                openResetDemoDialog(dom.resetDemoBtn);
+            });
+
+            dom.resetConfirmBtn.addEventListener("click", function () {
+                resetDemoData();
+            });
+
+            dom.claimsTbody.addEventListener("click", function (event) {
+                const detailsButton = event.target.closest("button[data-claim-details]");
+                if (detailsButton) {
+                    openClaimDetails(detailsButton.dataset.claimDetails, detailsButton, "details");
+                    return;
+                }
+
+                const actionButton = event.target.closest("button[data-claim-action]");
+                if (!actionButton) {
+                    return;
+                }
+
+                const claimNo = actionButton.dataset.claimAction;
+                const claim = findClaimByNo(claimNo);
+                if (!claim) {
+                    return;
+                }
+
+                if (claim.status === "New") {
+                    openStartInspectionDialog(claimNo, actionButton);
+                } else if (claim.status === "Inspection") {
+                    openReviewDialog(claimNo, actionButton);
+                } else {
+                    openClaimDetails(claimNo, actionButton, "action");
+                }
+            });
+
+            dom.confirmInspectionBtn.addEventListener("click", function () {
+                if (!state.activeClaimNo) {
+                    return;
+                }
+                commitClaimTransition(state.activeClaimNo, "Inspection", "");
+            });
+
+            dom.reviewRemarksInput.addEventListener("input", function () {
+                updateRemarksCounter();
+                if (dom.reviewRemarksInput.value.trim().length > 0) {
+                    setRemarksValidationError("");
+                }
+            });
+
+            dom.reviewApproveBtn.addEventListener("click", function () {
+                startReviewDecision("Approved");
+            });
+
+            dom.reviewRejectBtn.addEventListener("click", function () {
+                startReviewDecision("Rejected");
+            });
+
+            dom.reviewBackBtn.addEventListener("click", function () {
+                setReviewConfirmationStep(null);
+                dom.reviewRemarksInput.focus();
+            });
+
+            dom.reviewConfirmDecisionBtn.addEventListener("click", function () {
+                if (!state.activeClaimNo || !state.pendingDecision) {
+                    return;
+                }
+                commitClaimTransition(state.activeClaimNo, state.pendingDecision, dom.reviewRemarksInput.value);
+            });
+
+            [
+                dom.startInspectionDialog,
+                dom.reviewClaimDialog,
+                dom.claimDetailsDialog,
+                dom.resetDemoDialog,
+                dom.signInDialog
+            ].forEach(function (dialog) {
+                dialog.addEventListener("click", function (event) {
+                    if (event.target.closest("[data-dialog-close]")) {
+                        state.pendingAuthAction = null;
+                        closeActiveDialog(true);
+                    }
+                });
+
+                dialog.addEventListener("cancel", function (event) {
+                    event.preventDefault();
+                    state.pendingAuthAction = null;
+                    closeActiveDialog(true);
+                });
+            });
+
+            dom.toastDismissBtn.addEventListener("click", function () {
+                hideToast();
+            });
+        }
+
+        // =====================================================================
+        // 7. Initialization
+        // =====================================================================
+
+        function cacheDomElements() {
+            dom.authStatusChip = document.getElementById("auth-status-chip");
+            dom.authStatusText = document.getElementById("auth-status-text");
+            dom.authActionBtn = document.getElementById("auth-action-btn");
+            dom.rolePermissionBadge = document.getElementById("role-permission-badge");
+            dom.rolePermissionText = document.getElementById("role-permission-text");
+            dom.persistenceBadge = document.getElementById("persistence-badge");
+            dom.persistenceText = document.getElementById("persistence-text");
+            dom.resetDemoBtn = document.getElementById("reset-demo-btn");
+
+            dom.summaryGrid = document.getElementById("summary-grid");
+            dom.resolutionRateValue = document.getElementById("resolution-rate-value");
+            dom.resolutionRateDetail = document.getElementById("resolution-rate-detail");
+            dom.distributionTrack = document.getElementById("distribution-track");
+            dom.distributionLegend = document.getElementById("distribution-legend");
+
+            dom.claimsRegister = document.getElementById("claims-register");
+            dom.resultCount = document.getElementById("result-count");
+            dom.searchInput = document.getElementById("search-input");
+            dom.statusFilterSelect = document.getElementById("status-filter");
+            dom.sortOrderSelect = document.getElementById("sort-order");
+            dom.clearFiltersBtn = document.getElementById("clear-filters-btn");
+            dom.exportCsvBtn = document.getElementById("export-csv-btn");
+            dom.tableScroll = document.getElementById("table-scroll");
+            dom.claimsTbody = document.getElementById("claims-tbody");
+            dom.emptyState = document.getElementById("empty-state");
+            dom.emptyStateMessage = document.getElementById("empty-state-message");
+            dom.emptyClearFiltersBtn = document.getElementById("empty-clear-filters-btn");
+
+            dom.startInspectionDialog = document.getElementById("start-inspection-dialog");
+            dom.startInspectionDetails = document.getElementById("start-inspection-details");
+            dom.cancelInspectionBtn = document.getElementById("cancel-inspection-btn");
+            dom.confirmInspectionBtn = document.getElementById("confirm-inspection-btn");
+
+            dom.reviewClaimDialog = document.getElementById("review-claim-dialog");
+            dom.reviewClaimDetails = document.getElementById("review-claim-details");
+            dom.reviewRemarksInput = document.getElementById("review-remarks-input");
+            dom.reviewRemarksCounter = document.getElementById("review-remarks-counter");
+            dom.reviewRemarksError = document.getElementById("review-remarks-error");
+            dom.reviewConfirmPanel = document.getElementById("review-confirm-panel");
+            dom.reviewConfirmTitle = document.getElementById("review-confirm-title");
+            dom.reviewConfirmText = document.getElementById("review-confirm-text");
+            dom.reviewConfirmRemarks = document.getElementById("review-confirm-remarks");
+            dom.reviewActionsFooter = document.getElementById("review-actions-footer");
+            dom.reviewConfirmFooter = document.getElementById("review-confirm-footer");
+            dom.reviewCancelBtn = document.getElementById("review-cancel-btn");
+            dom.reviewRejectBtn = document.getElementById("review-reject-btn");
+            dom.reviewApproveBtn = document.getElementById("review-approve-btn");
+            dom.reviewBackBtn = document.getElementById("review-back-btn");
+            dom.reviewConfirmDecisionBtn = document.getElementById("review-confirm-decision-btn");
+
+            dom.claimDetailsDialog = document.getElementById("claim-details-dialog");
+            dom.claimDetailsGrid = document.getElementById("claim-details-grid");
+            dom.claimLifecycleList = document.getElementById("claim-lifecycle-list");
+            dom.claimHistoryList = document.getElementById("claim-history-list");
+            dom.claimDetailsNotice = document.getElementById("claim-details-notice");
+            dom.detailsCloseBtn = document.getElementById("details-close-btn");
+
+            dom.resetDemoDialog = document.getElementById("reset-demo-dialog");
+            dom.resetCancelBtn = document.getElementById("reset-cancel-btn");
+            dom.resetConfirmBtn = document.getElementById("reset-confirm-btn");
+
+            dom.signInDialog = document.getElementById("sign-in-dialog");
+            dom.signInForm = document.getElementById("sign-in-form");
+            dom.loginContextBanner = document.getElementById("login-context-banner");
+            dom.loginEmail = document.getElementById("login-email");
+            dom.loginPassword = document.getElementById("login-password");
+            dom.togglePasswordBtn = document.getElementById("toggle-password-btn");
+            dom.loginError = document.getElementById("login-error");
+            dom.demoCredentialsDetails = document.getElementById("demo-credentials-details");
+            dom.demoCredsTbody = document.getElementById("demo-creds-tbody");
+            dom.loginCancelBtn = document.getElementById("login-cancel-btn");
+            dom.loginSubmitBtn = document.getElementById("login-submit-btn");
+
+            dom.toastBanner = document.getElementById("toast-banner");
+            dom.toastMessage = document.getElementById("toast-message");
+            dom.toastDismissBtn = document.getElementById("toast-dismiss-btn");
+        }
+
+        function initializeDashboard() {
+            cacheDomElements();
+            renderDemoCredentialsTable();
+            loadSession();
+            const loadResult = loadState();
+            bindEventListeners();
+            renderDashboard();
+
+            if (loadResult.corrupted) {
+                showToast(
+                    "Saved browser data was invalid and ignored. Restored initial demonstration claims.",
+                    "error"
+                );
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", initializeDashboard);
+    </script>
+</body>
+</html>

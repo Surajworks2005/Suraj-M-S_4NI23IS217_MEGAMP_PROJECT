@@ -1,0 +1,156 @@
+MEGAMP — Warranty Operations: Battery Warranty Claims Dashboard
+Submission Notes
+
+1. Running the Application
+--------------------------
+Open index.html directly in a modern browser. No installation, build step,
+package manager, internet connection, or backend server is required.
+
+
+2. Demo Login Credentials (Evaluator Reference)
+---------------------------------------------
+By default, index.html opens in read-only Viewer mode so all 15 claims,
+summary cards, analytics, search, sorting, and claim details are visible
+immediately. Clicking Staff Sign In (or clicking Start Inspection / Review
+Claim while signed out) opens the Staff Sign In dialog, which also provides an
+expandable Demo Credentials quick-fill panel.
+
+Account list:
+- Inspection Staff (New -> Inspection):
+  Email: inspector@megamp.in   | Password: Inspect@2026
+- Warranty Manager (Inspection -> Approved / Rejected):
+  Email: manager@megamp.in     | Password: Manage@2026
+- Viewer (Read-only):
+  Email: viewer@megamp.in      | Password: View@2026
+- Administrator (Audit view; cannot bypass lifecycle):
+  Email: admin@megamp.in       | Password: Admin@2026
+
+
+3. Implemented Features
+-----------------------
+- Summary Dashboard: Five interactive summary cards (Total Claims, New,
+  Inspection, Approved, Rejected) calculated dynamically from application
+  state, acting as keyboard-accessible status filter shortcuts synchronized
+  with the status dropdown.
+- Operational Analytics: Live resolution-rate calculation
+  ((Approved + Rejected) / Total * 100) alongside a segmented horizontal
+  status distribution bar and interactive legend filter chips.
+- Claims Register: Semantic HTML table displaying Claim Number, Battery Serial
+  Number, Battery Model, City, Claim Date (YYYY-MM-DD), Status badge, and
+  workflow-specific Action button, with horizontal table scrolling on narrow
+  screens and no unnecessary pagination for the 15-claim dataset.
+- Staff Sign-In & Role-Based Access Control: Read-only Viewer access by
+  default; Staff Sign In dialog enforcing work-email validation, minimum
+  8-character password check, salted SHA-256 hash verification, 3-attempt
+  lockout with 30-second cooldown, sessionStorage session expiry (30 min),
+  Sign Out, and role-enforced UI/business-logic permissions mirroring the
+  proposed backend RBAC model.
+- Search, Filtering, and Sorting: Real-time case-insensitive search (trimmed)
+  on Claim Number and Battery Serial Number, status filter dropdown, sort
+  selector (Newest first, Oldest first, Claim number ascending, Claim number
+  descending) with secondary claim-number tiebreaking, Clear Filters control,
+  and an empty state with a Clear Filters action.
+- Strict Warranty Lifecycle: Centralized ALLOWED_TRANSITIONS validator enforcing
+  New -> Inspection -> Approved | Rejected in JavaScript business logic,
+  blocking direct jumps, reverse transitions, duplicates, and edits to
+  terminal claims.
+- Inspection Review & Decision Remarks: Native confirmation dialogs preventing
+  accidental changes, optional approval remarks, required non-whitespace
+  rejection remarks (240-character limit with inline validation), and a second
+  explicit confirmation step for terminal decisions.
+- Claim Details & Activity History: Clicking any claim number (or View Details
+  on terminal claims) opens a details dialog showing calculated Claim Age, a
+  3-stage Warranty Lifecycle indicator (without marking Approved complete on
+  Rejected claims), an honest baseline note for initial sample statuses, and
+  chronological recorded transitions with YYYY-MM-DD HH:MM timestamps, actor
+  role, and safely rendered text remarks.
+- Browser-Local Persistence & Reset: Versioned LocalStorage persistence
+  (megamp_warranty_state_v1) with strict schema/transition validation, safe
+  fallback to in-memory operation if storage is unavailable, full, or
+  corrupted, and a Reset Demo Data confirmation dialog that clears only this
+  application's storage key.
+- CSV Export: Exports currently visible filtered and sorted claims using a
+  native Blob with date-stamped filename, RFC-4180 quoting, spreadsheet
+  formula-injection neutralization, object URL cleanup, and disabled state
+  when no rows match.
+
+
+4. Design Decisions
+-------------------
+- Vanilla JavaScript: Chosen for zero-dependency execution, fast load times,
+  direct DOM/native-<dialog> control, and clear readability without build
+  tooling or framework overhead.
+- Self-Contained Single File: Embedding HTML, CSS, SVG icons, sample data,
+  and JavaScript inside index.html guarantees the submission opens reliably
+  offline in any evaluator environment.
+- Read-Only Default + Staff Sign-In Modal: Keeps the dashboard immediately
+  usable on first open while requiring real credentials (rather than a free
+  role dropdown) before modifying claim states.
+- Centralized Lifecycle Validator: Keeping transition rules in
+  ALLOWED_TRANSITIONS and updateClaimStatus() ensures workflow invariants are
+  enforced in business logic rather than relying solely on UI button states.
+- Activity History & Decision Remarks: Recording why a claim was rejected or
+  approved alongside timestamps and actor details provides operational
+  traceability and models real warranty audit requirements.
+
+
+5. Current Limitations
+----------------------
+- Fictional Data: The 15 warranty records and 4 staff accounts are fictional
+  demonstration data.
+- Client-Side Auth Limitation: Because there is no backend server, all JavaScript
+  runs in the browser and client-side login/hashing is a demonstration UX flow
+  rather than a secure production boundary. Real authentication, Argon2id
+  password verification, and authorization must live on the backend API
+  proposed in proposal.pdf.
+- Browser-Local Persistence: Saved changes depend on the evaluator's browser
+  supporting LocalStorage/SessionStorage for the opened origin/file context;
+  if blocked, the dashboard falls back to session-only memory.
+- Local Audit Trail Only: Browser LocalStorage history can be cleared or
+  altered locally and is not a tamper-resistant production audit trail.
+- Single-User Session: No multi-user synchronization or concurrent-update
+  handling exists in the frontend-only demo.
+
+
+6. Improvements With More Time
+------------------------------
+- Implement the proposed FastAPI and Azure Database for PostgreSQL backend.
+- Replace client-side demo auth with server-issued tokens and Argon2id hashes.
+- Add automated warranty eligibility checks against battery manufacture/sale
+  dates and policy rules.
+- Support attaching inspection photos, voltage test logs, and service reports.
+- Add authenticated claim intake/creation workflows for regional service centers.
+- Add pending-inspection alerts and overdue-claim notifications.
+- Add automated end-to-end Playwright CI tests and production observability.
+
+
+7. AI Tools Used
+----------------
+- ChatGPT: Used for requirement analysis, architecture planning, and
+  development prompts.
+- Antigravity coding agent (Google Deepmind, powered by Gemini 4 Hydrogen):
+  Used for implementing index.html, generating proposal.pdf, writing notes.txt,
+  debugging responsive layout issues, and running verification checks.
+
+
+8. Testing
+----------
+- Executed Automated DOM & Logic Suite (Node.js v24.21.0): Verified all 15
+  initial claims, counts, resolution rate, distribution widths, sorting,
+  combined filters, empty state, strict lifecycle guards (including direct
+  calls for invalid transitions), salted SHA-256 login verification, 3-attempt
+  lockout, role permissions (Viewer, Inspection Staff, Warranty Manager,
+  Administrator), sessionStorage persistence/expiry/sign-out, YYYY-MM-DD date
+  and timestamp formatting, rejection remarks validation, XSS-safe text
+  rendering, LocalStorage hydration, corrupted/unavailable/quota storage
+  fallbacks, scoped Reset Demo Data, and CSV export escaping/formula guards.
+- Executed Browser QA (built-in Chromium webview over a temporary local static
+  server): Verified 0 console errors, sign-in validation & lockout, evaluator
+  quick-fill credentials, pending-action continuation after sign-in, role-based
+  permissions, YYYY-MM-DD dates, LocalStorage reload persistence, Reset Demo
+  Data, CSV download trigger, and responsive layouts at desktop (1440x900) and
+  mobile (390x844).
+- Untested Scenarios / Notes: Built-in browser automation disallows direct
+  file:// navigation, so file:// storage behavior across separate desktop
+  browsers (Firefox, Safari, Edge) and screen-reader audio output (NVDA/JAWS)
+  were not tested directly in this environment.
