@@ -18,12 +18,7 @@ A self-contained, zero-dependency **Battery Warranty Operations Dashboard** buil
 
 ## Running the Application
 
-### Option 1: Direct Browser Open (No Server Required)
-Download or clone the repository and open `index.html` directly in any modern browser (`file://`). No installation, `npm`, build step, or internet connection is required.
-
-### Option 2: Static Hosting (GitHub Pages / Netlify)
-- **GitHub Pages:** Enable **Settings → Pages → Deploy from a branch (`main` / `/ (root)`)**.
-- **Netlify:** Connect this repository with **Build command** left empty and **Publish directory** set to `.` (root).
+Download or clone the repository and open `index.html` directly in any modern browser (`file://`). No installation, `npm`, build step, server, or internet connection is required.
 
 ---
 
